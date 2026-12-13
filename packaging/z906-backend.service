@@ -1,0 +1,22 @@
+[Unit]
+Description=Z906 Control Backend (FastAPI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Adjust User, Group and WorkingDirectory to your Pi setup.
+Type=simple
+User=pi
+Group=pi
+WorkingDirectory=/home/pi/z906-control
+Environment=Z906_DEVICE=/dev/serial0
+Environment=Z906_HOST=0.0.0.0
+Environment=Z906_PORT=8086
+Environment=Z906_POLL=1.0
+ExecStart=/home/pi/z906-control/.venv/bin/python -m server.main
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

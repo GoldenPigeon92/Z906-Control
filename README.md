@@ -1,0 +1,209 @@
+# Z906 Control
+
+Netzwerkfähige Steuerung für das Logitech Z906. Dieses Repository startet mit
+**Phase 1** aus dem Projektplan: dem Python-Backend (REST + WebSocket). Die
+Avalonia-Oberflächen (Desktop/Web) folgen später und sprechen dieselbe API.
+
+## Architektur
+
+```
+Z906-Control/
+├── z906/               # Protokoll-Bibliothek (unabhängig vom Frontend)
+│   ├── protocol.py     # Byte-Konstanten, Statusframe-Layout, LRC
+│   ├── models.py       # Status, Inputs, Effekte, Kanal-Mapping
+│   ├── client.py       # pyserial-Client (echte Hardware)
+│   ├── mock.py         # In-Memory-Simulator (Entwicklung ohne Pi)
+│   └── controller.py   # High-Level-Operationen + Status-Cache
+├── server/             # FastAPI-Backend
+│   ├── main.py         # REST + WebSocket + Polling
+│   └── schemas.py      # Request-Modelle
+└── scripts/
+    └── test_connection.py   # Hardware-Smoke-Test für den Pi
+```
+
+Protokoll-Referenz: [Ficik/z906-controller](https://github.com/Ficik/z906-controller)
+(MIT). Seriell: **57600 Baud, 8 Datenbits, ungerade Parität, 1 Stopbit** auf
+`/dev/serial0` (Pi GPIO14/15). DE-15 Pin 15 muss auf GND liegen.
+
+## Projekt in VS Code öffnen
+
+Das Projekt ist gemischt: C# (Avalonia, `desktop/`) und Python (Backend, `z906/`, `server/`).
+Beides lässt sich gemeinsam in einem Fenster öffnen:
+
+1. VS Code → **File → Open Folder…** → `C:\Pfad\zu\Z906-Control`
+2. Empfohlene Extensions installieren (werden automatisch vorgeschlagen):
+   **C# Dev Kit**, **Python**, optional **Avalonia for VS Code**
+3. Die Solution `Z906.sln` enthält das Avalonia-Projekt. Starten mit
+   `dotnet run --project desktop/Z906.Desktop` oder F5.
+
+Es gibt genau ein C#-Projekt:
+`desktop\Z906.Desktop\Z906.Desktop.csproj`.
+
+## Schnellstart (Entwicklung auf dem PC, ohne Hardware)
+
+```bash
+cd Z906-Control
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+Z906_MOCK=1 python -m server.main
+```
+
+Dann im Browser:
+- API-Doku: <http://localhost:8086/docs>
+- Status: <http://localhost:8086/api/status>
+
+Der Mock simuliert Lautstärke, Inputs, Effekte, Mute, Standby und Temperatur,
+damit API und WebSocket ohne Pi getestet werden können.
+
+## Desktop-App (Avalonia)
+
+Native Windows-Oberfläche, die dieselbe REST-/WebSocket-API nutzt. Beim Start
+verbindet sie sich automatisch mit `http://192.168.0.75:8086` (im Feld oben
+änderbar).
+
+```powershell
+dotnet build desktop/Z906.Desktop/Z906.Desktop.csproj -c Debug
+dotnet run  --project desktop/Z906.Desktop/Z906.Desktop.csproj
+```
+
+Benötigt das .NET SDK (getestet mit SDK 10, Ziel `net10.0`). Funktionen:
+Master- und Kanal-Lautstärke (Slider), Eingang, Sound-Modus, Ein/Standby,
+Mute, Temperatur und Live-Status per WebSocket inkl. Auto-Reconnect.
+
+Unter **Settings** lassen sich außerdem *Auto power* (beim App-Start einschalten,
+beim Beenden in Standby) und ein *Startup profile* konfigurieren: Eingang,
+Sound-Modus sowie Master/Rear/Center/Sub werden beim Auto-Power-Start
+automatisch gesetzt. „Use current state" übernimmt den aktuellen Z906-Zustand
+als Profil; die Werte liegen in `%LOCALAPPDATA%\Z906 Control\settings.json`.
+
+### Tray-Verhalten
+
+Die App läuft im Windows-Benachrichtigungsbereich (Tray):
+
+- Minimieren oder Schließen blendet das Fenster ins Tray (App bleibt aktiv).
+- Klick aufs Tray-Icon öffnet das Fenster wieder.
+- Tray-Menü: **Öffnen** und **Beenden**.
+- Start minimiert im Tray mit dem Argument `--tray` (z. B. für Autostart).
+
+### Installation / Update (Dev)
+
+`scripts/install.ps1` baut die App im Release-Modus, installiert sie pro Benutzer
+nach `%LOCALAPPDATA%\Programs\Z906 Control` und registriert Startmenü- sowie
+Deinstallations-Eintrag. Ein erneuter Aufruf ersetzt die alte Version.
+
+```powershell
+# installieren / aktualisieren
+powershell -ExecutionPolicy Bypass -File scripts\install.ps1
+
+# zusätzlich Autostart (startet minimiert im Tray)
+powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Autostart
+
+# komplett entfernen
+powershell -ExecutionPolicy Bypass -File scripts\uninstall.ps1
+```
+
+Optionen: `-InstallDir <Pfad>` (Standard s. o.), `-SelfContained` (bringt die
+.NET-Runtime mit, größer, keine Runtime-Installation nötig), `-Autostart`.
+
+## Betrieb auf dem Raspberry Pi
+
+Getestet auf `raspberrypi` (`192.168.0.75`, Debian 12, Python 3.11, aarch64).
+
+```bash
+cd ~/z906-control
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+.venv/bin/python scripts/test_connection.py   # Hardware prüfen
+.venv/bin/python -m server.main                # manuell starten (0.0.0.0:8086)
+```
+
+Voraussetzungen auf dem Pi:
+- `sudo raspi-config` → Serial Port: Login-Shell **aus**, Hardware **an**
+- Benutzer in der Gruppe `dialout`: `sudo usermod -aG dialout $USER`
+
+### Dauerbetrieb per systemd
+
+`packaging/z906-backend.service` startet das Backend beim Booten und startet es
+bei Fehlern neu. Benutzer/Pfad in der Unit ggf. anpassen (Standard: `pi`,
+`/home/pi/z906-control`). Installieren:
+
+```bash
+sudo cp packaging/z906-backend.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now z906-backend
+systemctl status z906-backend          # Status ansehen
+journalctl -u z906-backend -f          # Logs live
+```
+
+Beim Stoppen der Unit läuft der FastAPI-Lifespan-Shutdown und ruft
+`EEPROM_SAVE` auf, damit Lautstärke/Effekte einen Neustart überleben.
+
+Danach im Heimnetz erreichbar unter `http://192.168.0.75:8086`
+(API-Doku: `http://192.168.0.75:8086/docs`).
+
+> Hinweis: Das Backend lauscht auf `0.0.0.0` und ist damit ohne
+> Authentifizierung im LAN erreichbar. Absicherung (Phase 4 im Projektplan)
+> steht noch aus.
+
+## Konfiguration (Umgebungsvariablen)
+
+| Variable           | Default         | Bedeutung                                   |
+|--------------------|-----------------|---------------------------------------------|
+| `Z906_MOCK`        | `0`             | `1` = Simulator statt Hardware              |
+| `Z906_DEVICE`      | `/dev/serial0`  | Serielles Gerät                             |
+| `Z906_TIMEOUT`     | `1.0`           | Serieller Lese-Timeout (s)                  |
+| `Z906_POLL`        | `1.0`           | Status-Poll-Intervall (s)                   |
+| `Z906_HOST`        | `0.0.0.0`       | Bind-Adresse                                |
+| `Z906_PORT`        | `8086`          | Port                                        |
+| `Z906_CORS_ORIGINS`| `*`             | Erlaubte Origins (Komma-getrennt)           |
+
+## HTTP-API
+
+| Methode | Pfad           | Body                                             |
+|---------|----------------|--------------------------------------------------|
+| GET     | `/api/status`  | —                                                |
+| POST    | `/api/refresh` | —                                                |
+| GET     | `/api/temp`    | —                                                |
+| POST    | `/api/power`   | `{"on": true}`                                   |
+| POST    | `/api/mute`    | `{"on": true}`                                   |
+| POST    | `/api/input`   | `{"input": "optical-1"}`                         |
+| POST    | `/api/effect`  | `{"effect": "4.1"}`                              |
+| POST    | `/api/volume`  | `{"channel": "main", "level": 25}` oder `{"channel": "main", "delta": 1}` |
+
+WebSocket: `ws://<host>:8086/ws/status` – sendet beim Verbinden den aktuellen
+Status und danach bei jeder Änderung `{"type": "status", "data": {...}}`.
+
+Inputs: `trs-5.1`, `rca-2.0`, `optical-1`, `optical-2`, `coaxial`, `aux` (oder `1`–`6`).
+Effekte: `3d`, `2.1`, `4.1`, `none`. Kanäle: `main`, `rear`, `center`, `sub`.
+
+## Wichtige Protokoll-Eigenheiten
+
+- Lautstärke geht **0–43**, höhere Werte ignoriert der Verstärker.
+- Power an: volle Wake-Sequenz `11 11 <effect> 39 38 30 39` (nicht nur `0x11`).
+  Ein einzelnes `0x11` weckt zwar die Logik, lässt aber das DSP-Audio-Routing
+  stumm, obwohl der Status „an" meldet. Nach dem Aufwachen wird der Effect des
+  aktuellen Eingangs erneut gesetzt. Power aus: `0x10` (Standby-Flag). Die
+  `30 37 36`-Sequenz wirkt auf dieser Firmware nicht.
+- Sanfter Start: Vor dem Aufwecken wird die Main-Lautstärke auf 0 gesetzt,
+  nach dem Wake kurz gewartet und die Lautstärke anschließend in Schritten
+  wieder auf den alten Wert gefahren. Das reduziert laute Einschalt-Transienten
+  (das kurze Hardware-Klacken von Relais/Endstufe bleibt aber prinzipbedingt).
+- Beim Backend-Start wird der Effect des aktuellen Eingangs einmalig erneut
+  gesetzt (`ensure_audio`), damit ein zuvor „stumm aufgewachter" Z906 sofort
+  wieder Ton hat.
+- Mute (`0x38`/`0x39`) wird von dieser Firmware ignoriert. Das Backend
+  implementiert Mute daher per Master-Lautstärke = 0 und stellt den vorherigen
+  Pegel beim Unmute wieder her.
+- Statusframes sind **variabel lang** (Byte 2 = Payload-Länge); Parser und
+  Reader behandeln das dynamisch.
+- `EEPROM_SAVE` (`0x36`) nur sparsam nutzen (endliche Schreibzyklen) – hier
+  beim sauberen Shutdown.
+
+## Nächste Schritte
+
+1. Backend gegen echte Hardware verifizieren (Volumen, Input, Effekt, Temp).
+2. Fehlerbehandlung/Reconnect und optional MQTT (Home Assistant) ergänzen.
+3. Avalonia-Desktop-App gegen diese API bauen (Phase 2).
+4. Avalonia WebAssembly auf dem Pi ausliefern (Phase 3).

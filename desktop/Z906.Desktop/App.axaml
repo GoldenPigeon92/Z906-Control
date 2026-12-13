@@ -1,0 +1,41 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Z906.Desktop.App"
+             xmlns:local="using:Z906.Desktop"
+             RequestedThemeVariant="Dark">
+
+    <!-- Tray-Icon im Windows-Benachrichtigungsbereich -->
+    <TrayIcon.Icons>
+        <TrayIcons>
+            <TrayIcon Icon="/Z906.ico" ToolTipText="Z906 Control"
+                      Clicked="OnTrayClicked">
+                <TrayIcon.Menu>
+                    <NativeMenu>
+                        <NativeMenuItem Header="Open" Click="OnTrayOpen" />
+                        <NativeMenuItemSeparator />
+                        <NativeMenuItem Header="Quit" Click="OnTrayExit" />
+                    </NativeMenu>
+                </TrayIcon.Menu>
+            </TrayIcon>
+        </TrayIcons>
+    </TrayIcon.Icons>
+
+    <Application.Resources>
+        <!-- Weiße Akzente für Slider, ToggleSwitch etc. -->
+        <Color x:Key="SystemAccentColor">#FFFFFFFF</Color>
+        <Color x:Key="SystemAccentColorLight1">#FFFFFFFF</Color>
+        <Color x:Key="SystemAccentColorLight2">#FFFFFFFF</Color>
+        <Color x:Key="SystemAccentColorLight3">#FFF2F2F2</Color>
+        <Color x:Key="SystemAccentColorDark1">#FFE5E5E7</Color>
+        <Color x:Key="SystemAccentColorDark2">#FFC7C7CC</Color>
+        <Color x:Key="SystemAccentColorDark3">#FF8E8E93</Color>
+    </Application.Resources>
+
+    <Application.DataTemplates>
+        <local:ViewLocator />
+    </Application.DataTemplates>
+
+    <Application.Styles>
+        <Fluent2Theme />
+    </Application.Styles>
+</Application>
