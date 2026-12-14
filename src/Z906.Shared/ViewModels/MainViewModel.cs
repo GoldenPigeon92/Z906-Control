@@ -1,0 +1,487 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Input;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Z906.Shared.Models;
+using Z906.Shared.Services;
+
+namespace Z906.Shared.ViewModels;
+
+public enum AppSection
+{
+    Home,
+    Master,
+    Channels,
+    InputEffects,
+    Power,
+    Status,
+    Settings,
+    About,
+}
+
+public partial class MainViewModel : ObservableObject
+{
+    private static readonly IBrush ConnectedBrush = new SolidColorBrush(Color.Parse("#3ECF8E"));
+    private static readonly IBrush DisconnectedBrush = new SolidColorBrush(Color.Parse("#E5534B"));
+
+    private static readonly (string Label, string Value)[] InputOptions =
+    {
+        ("1 (trs-5.1)", "trs-5.1"),
+        ("2 (rca-2.0)", "rca-2.0"),
+        ("3 (optical-1)", "optical-1"),
+        ("4 (optical-2)", "optical-2"),
+        ("5 (coaxial)", "coaxial"),
+        ("AUX", "aux"),
+    };
+
+    private static readonly Dictionary<string, string> InputLabelToValue =
+        InputOptions.ToDictionary(o => o.Label, o => o.Value);
+
+    private static readonly Dictionary<string, string> InputValueToLabel =
+        InputOptions.ToDictionary(o => o.Value, o => o.Label);
+
+    private readonly Dictionary<string, CancellationTokenSource> _volumeDebounce = new();
+    private Z906ApiClient? _api;
+    private StatusWebSocketClient? _live;
+    private CancellationTokenSource? _lifetime;
+    private bool _applyingStatus;
+    private bool _started;
+    private bool _suppressSelection;
+
+    public string[] AvailableInputs { get; } = InputOptions.Select(o => o.Label).ToArray();
+
+    public string[] AvailableEffects { get; } = { "3d", "2.1", "4.1", "none" };
+
+    public ICommand? OpenHostedCommand { get; set; }
+
+    public Control? HostedView { get; set; }
+
+    public bool HasHostedView => HostedView is not null;
+
+    protected Z906ApiClient? Api => _api;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsHome))]
+    [NotifyPropertyChangedFor(nameof(IsMaster))]
+    [NotifyPropertyChangedFor(nameof(IsChannels))]
+    [NotifyPropertyChangedFor(nameof(IsInputEffects))]
+    [NotifyPropertyChangedFor(nameof(IsPower))]
+    [NotifyPropertyChangedFor(nameof(IsStatus))]
+    [NotifyPropertyChangedFor(nameof(IsSettings))]
+    [NotifyPropertyChangedFor(nameof(IsAbout))]
+    [NotifyPropertyChangedFor(nameof(IsHostedSection))]
+    [NotifyPropertyChangedFor(nameof(SectionTitle))]
+    public partial AppSection CurrentSection { get; set; } = AppSection.Home;
+
+    [ObservableProperty] public partial string ServerUrl { get; set; } = "http://192.168.0.75:8086";
+
+    [ObservableProperty] public partial bool IsConnected { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsStatusUnavailable))]
+    [NotifyPropertyChangedFor(nameof(ConnectionBrush))]
+    public partial bool HasStatus { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OfflineTitle))]
+    public partial bool IsBusy { get; set; }
+
+    [ObservableProperty] public partial string StatusMessage { get; set; } = "Not connected";
+
+    [ObservableProperty] public partial double MainLevel { get; set; }
+
+    [ObservableProperty] public partial double RearLevel { get; set; }
+
+    [ObservableProperty] public partial double CenterLevel { get; set; }
+
+    [ObservableProperty] public partial double SubLevel { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MuteText))]
+    public partial bool Mute { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PowerText))]
+    [NotifyPropertyChangedFor(nameof(PowerButtonText))]
+    public partial bool Standby { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AutoStandbyText))]
+    public partial bool AutoStandby { get; set; }
+
+    [ObservableProperty] public partial string CurrentInputName { get; set; } = "-";
+
+    [ObservableProperty] public partial string CurrentInputLabel { get; set; } = "-";
+
+    [ObservableProperty] public partial int Temperature { get; set; }
+
+    [ObservableProperty] public partial int SignalStatus { get; set; }
+
+    [ObservableProperty] public partial string SelectedInput { get; set; } = "3 (optical-1)";
+
+    [ObservableProperty] public partial string SelectedEffect { get; set; } = "none";
+
+    [ObservableProperty] public partial string RawFrame { get; set; } = "";
+
+    [ObservableProperty] public partial string LastUpdate { get; set; } = "-";
+
+    public IBrush ConnectionBrush => HasStatus ? ConnectedBrush : DisconnectedBrush;
+
+    public bool IsStatusUnavailable => !HasStatus;
+
+    public string OfflineTitle => IsBusy ? "Connecting …" : "API not reachable";
+
+    public bool IsHome => CurrentSection == AppSection.Home;
+    public bool IsMaster => CurrentSection == AppSection.Master;
+    public bool IsChannels => CurrentSection == AppSection.Channels;
+    public bool IsInputEffects => CurrentSection == AppSection.InputEffects;
+    public bool IsPower => CurrentSection == AppSection.Power;
+    public bool IsStatus => CurrentSection == AppSection.Status;
+    public bool IsSettings => CurrentSection == AppSection.Settings;
+    public bool IsAbout => CurrentSection == AppSection.About;
+    public bool IsHostedSection => CurrentSection is AppSection.Settings or AppSection.About;
+
+    public string SectionTitle => CurrentSection switch
+    {
+        AppSection.Master => "Master Volume",
+        AppSection.Channels => "Channels",
+        AppSection.InputEffects => "Input & Mode",
+        AppSection.Power => "Power",
+        AppSection.Status => "Status & Connection",
+        AppSection.Settings => "Settings",
+        AppSection.About => "About",
+        _ => "Z906",
+    };
+
+    public string PowerText => Standby ? "Standby" : "On";
+
+    public string PowerButtonText => Standby ? "Turn On" : "Standby";
+
+    public string AutoStandbyText => AutoStandby ? "On" : "Off";
+
+    public string MuteText => Mute ? "Muted" : "Off";
+
+    public void Start()
+    {
+        if (_started || Design.IsDesignMode)
+            return;
+
+        _started = true;
+        _ = ConnectAsync();
+    }
+
+    [RelayCommand]
+    private void Navigate(string section)
+    {
+        if (Enum.TryParse<AppSection>(section, ignoreCase: true, out var target))
+            CurrentSection = target;
+    }
+
+    [RelayCommand]
+    private void GoHome() => CurrentSection = AppSection.Home;
+
+    [RelayCommand]
+    private void SelectEffect(string effect)
+    {
+        if (!string.IsNullOrEmpty(effect))
+            SelectedEffect = effect;
+    }
+
+    [RelayCommand]
+    private async Task ConnectAsync()
+    {
+        if (IsBusy)
+            return;
+
+        IsBusy = true;
+        MarkDisconnected("Connecting …");
+        try
+        {
+            _lifetime?.Cancel();
+            _api?.Dispose();
+
+            var api = new Z906ApiClient(ServerUrl);
+            _api = api;
+            ServerUrl = api.BaseUrl;
+
+            var live = new StatusWebSocketClient(api);
+            _live = live;
+            live.StatusReceived += status => Dispatcher.UIThread.Post(() =>
+            {
+                if (!ReferenceEquals(_live, live))
+                    return;
+                ApplyStatus(status);
+            });
+            live.ConnectionChanged += up => Dispatcher.UIThread.Post(() =>
+            {
+                if (!ReferenceEquals(_live, live))
+                    return;
+
+                IsConnected = up;
+                if (up)
+                    StatusMessage = "Live connected";
+                else
+                    MarkDisconnected("API not reachable");
+            });
+
+            _lifetime = new CancellationTokenSource();
+            var token = _lifetime.Token;
+
+            _ = live.RunAsync(token);
+            _ = TemperatureLoopAsync(token);
+
+            using (var startupCts = CancellationTokenSource.CreateLinkedTokenSource(token))
+            {
+                startupCts.CancelAfter(TimeSpan.FromSeconds(6));
+                ApplyStatus(await api.GetStatusAsync(startupCts.Token));
+            }
+
+            if (!IsConnected)
+                StatusMessage = "Connected";
+        }
+        catch
+        {
+            MarkDisconnected("API not reachable");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task RefreshAsync()
+    {
+        if (_api is null)
+        {
+            await ConnectAsync();
+            return;
+        }
+
+        try
+        {
+            ApplyStatus(await _api.GetStatusAsync());
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = "Error: " + ex.Message;
+        }
+    }
+
+    [RelayCommand]
+    private Task PowerOnAsync() => SendAsync(api => api.SetPowerAsync(true));
+
+    [RelayCommand]
+    private Task PowerOffAsync() => SendAsync(api => api.SetPowerAsync(false));
+
+    [RelayCommand]
+    private Task TogglePowerAsync() => SendAsync(api => api.SetPowerAsync(Standby));
+
+    private async Task SendAsync(Func<Z906ApiClient, Task<Z906Status>> action)
+    {
+        if (_api is null)
+        {
+            await ConnectAsync();
+            if (_api is null)
+                return;
+        }
+
+        try
+        {
+            ApplyStatus(await action(_api));
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = "Error: " + ex.Message;
+        }
+    }
+
+    partial void OnMuteChanged(bool value)
+    {
+        if (_applyingStatus || _api is null)
+            return;
+        _ = SendAsync(api => api.SetMuteAsync(value));
+    }
+
+    partial void OnSelectedInputChanged(string value)
+    {
+        if (_suppressSelection || _applyingStatus || _api is null || string.IsNullOrEmpty(value))
+            return;
+        if (!InputLabelToValue.TryGetValue(value, out var raw))
+            return;
+        _ = SendAsync(api => api.SetInputAsync(raw));
+    }
+
+    partial void OnSelectedEffectChanged(string value)
+    {
+        if (_suppressSelection || _applyingStatus || _api is null || string.IsNullOrEmpty(value))
+            return;
+        _ = SendAsync(api => api.SetEffectAsync(value));
+    }
+
+    partial void OnMainLevelChanged(double value) => ScheduleVolume("main", value);
+    partial void OnRearLevelChanged(double value) => ScheduleVolume("rear", value);
+    partial void OnCenterLevelChanged(double value) => ScheduleVolume("center", value);
+    partial void OnSubLevelChanged(double value) => ScheduleVolume("sub", value);
+
+    private void MarkDisconnected(string message)
+    {
+        IsConnected = false;
+        StatusMessage = message;
+        HasStatus = false;
+
+        _applyingStatus = true;
+        try
+        {
+            MainLevel = 0;
+            RearLevel = 0;
+            CenterLevel = 0;
+            SubLevel = 0;
+            Mute = false;
+            Standby = false;
+            AutoStandby = false;
+            CurrentInputName = "-";
+            CurrentInputLabel = "-";
+            Temperature = 0;
+            SignalStatus = 0;
+            RawFrame = "";
+            LastUpdate = "-";
+        }
+        finally
+        {
+            _applyingStatus = false;
+        }
+    }
+
+    private void ScheduleVolume(string channel, double value)
+    {
+        if (_applyingStatus || _api is null)
+            return;
+
+        if (_volumeDebounce.TryGetValue(channel, out var previous))
+            previous.Cancel();
+
+        var cts = new CancellationTokenSource();
+        _volumeDebounce[channel] = cts;
+        _ = SendVolumeDebouncedAsync(channel, (int)Math.Round(value), cts.Token);
+    }
+
+    private async Task SendVolumeDebouncedAsync(string channel, int level, CancellationToken ct)
+    {
+        try
+        {
+            await Task.Delay(140, ct);
+            if (_api is null)
+                return;
+            var status = await _api.SetVolumeAsync(channel, level, ct);
+            Dispatcher.UIThread.Post(() => ApplyStatus(status, updateSelections: false));
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            Dispatcher.UIThread.Post(() => StatusMessage = "Error: " + ex.Message);
+        }
+    }
+
+    private async Task TemperatureLoopAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            try
+            {
+                if (_api is not null)
+                {
+                    var temperature = await _api.GetTemperatureAsync(ct);
+                    Dispatcher.UIThread.Post(() => Temperature = temperature);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+            catch
+            {
+            }
+
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(5), ct);
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+        }
+    }
+
+    protected void ApplyStatus(Z906Status status, bool updateSelections = true)
+    {
+        _applyingStatus = true;
+        try
+        {
+            HasStatus = true;
+            MainLevel = status.MainLevel;
+            RearLevel = status.RearLevel;
+            CenterLevel = status.CenterLevel;
+            SubLevel = status.SubLevel;
+            Mute = status.Mute;
+            Standby = status.Standby;
+            AutoStandby = status.AutoStandby;
+            CurrentInputName = status.CurrentInputName;
+            CurrentInputLabel = InputValueToLabel.TryGetValue(status.CurrentInputName, out var label)
+                ? label
+                : status.CurrentInputName;
+            SignalStatus = status.SignalStatus;
+            RawFrame = status.RawFrame;
+            LastUpdate = DateTime.Now.ToString("HH:mm:ss");
+
+            if (updateSelections)
+            {
+                _suppressSelection = true;
+                SelectedInput = CurrentInputLabel;
+                if (status.Effects.TryGetValue(EffectKeyFor(status.CurrentInputName), out var effect))
+                    SelectedEffect = effect;
+                _suppressSelection = false;
+            }
+        }
+        finally
+        {
+            _applyingStatus = false;
+        }
+
+        OnStatusApplied(status);
+    }
+
+    protected static bool TryGetInputValue(string label, out string value)
+        => InputLabelToValue.TryGetValue(label, out value!);
+
+    protected static bool TryGetInputLabel(string value, out string label)
+        => InputValueToLabel.TryGetValue(value, out label!);
+
+    protected virtual void OnStatusApplied(Z906Status status)
+    {
+    }
+
+    public virtual Task ShutdownAsync() => Task.CompletedTask;
+
+    private static string EffectKeyFor(string inputName) => inputName switch
+    {
+        "trs-5.1" => "input_1",
+        "rca-2.0" => "input_2",
+        "optical-1" => "input_3",
+        "optical-2" => "input_4",
+        "coaxial" => "input_5",
+        "aux" => "aux",
+        _ => "aux",
+    };
+}

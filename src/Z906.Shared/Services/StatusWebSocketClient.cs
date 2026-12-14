@@ -4,9 +4,9 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Z906.Desktop.Models;
+using Z906.Shared.Models;
 
-namespace Z906.Desktop.Services;
+namespace Z906.Shared.Services;
 
 /// <summary>
 /// Hält eine WebSocket-Verbindung zu <c>/ws/status</c> offen, meldet Status-
@@ -27,7 +27,8 @@ public sealed class StatusWebSocketClient
         while (!ct.IsCancellationRequested)
         {
             using var socket = new ClientWebSocket();
-            socket.Options.KeepAliveInterval = TimeSpan.FromSeconds(2);
+            if (!OperatingSystem.IsBrowser())
+                socket.Options.KeepAliveInterval = TimeSpan.FromSeconds(2);
             var connected = false;
             try
             {
@@ -62,7 +63,7 @@ public sealed class StatusWebSocketClient
                     if (string.IsNullOrWhiteSpace(payload))
                         continue;
 
-                    var envelope = JsonSerializer.Deserialize<StatusEnvelope>(payload, Z906Json.Options);
+                    var envelope = JsonSerializer.Deserialize(payload, Z906JsonContext.Default.StatusEnvelope);
                     if (envelope?.Type == "status" && envelope.Data is not null)
                         StatusReceived?.Invoke(envelope.Data);
                 }

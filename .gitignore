@@ -7,8 +7,8 @@ venv/
 .env
 
 # .NET / Avalonia
-desktop/**/bin/
-desktop/**/obj/
+**/bin/
+**/obj/
 
 # Editors / OS
 .vs/

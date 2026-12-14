@@ -1,8 +1,8 @@
 # Z906 Control
 
-Netzwerkfähige Steuerung für das Logitech Z906. Dieses Repository startet mit
-**Phase 1** aus dem Projektplan: dem Python-Backend (REST + WebSocket). Die
-Avalonia-Oberflächen (Desktop/Web) folgen später und sprechen dieselbe API.
+Netzwerkfähige Steuerung für das Logitech Z906. Das Python-Backend (REST +
+WebSocket), die Avalonia-Desktop-App und die Avalonia-Browser-UI
+sprechen dieselbe API. Geteilte DTOs/Clientlogik liegen in `src/Z906.Shared`.
 
 ## Architektur
 
@@ -17,7 +17,15 @@ Z906-Control/
 ├── server/             # FastAPI-Backend
 │   ├── main.py         # REST + WebSocket + Polling
 │   └── schemas.py      # Request-Modelle
+├── desktop/            # Avalonia-Oberflächen
+│   ├── Z906.Desktop/   # native Windows-App
+│   └── Z906.Web/       # Browser-Prototyp (Avalonia.Browser)
+├── src/
+│   └── Z906.Shared/    # geteilte DTOs + API-/WebSocket-Client
 └── scripts/
+    ├── deploy-web.ps1       # Web-UI bauen und auf den Pi übertragen
+    ├── install.ps1          # Desktop-App installieren/aktualisieren
+    ├── uninstall.ps1        # Desktop-App entfernen
     └── test_connection.py   # Hardware-Smoke-Test für den Pi
 ```
 
@@ -33,11 +41,9 @@ Beides lässt sich gemeinsam in einem Fenster öffnen:
 1. VS Code → **File → Open Folder…** → `C:\Pfad\zu\Z906-Control`
 2. Empfohlene Extensions installieren (werden automatisch vorgeschlagen):
    **C# Dev Kit**, **Python**, optional **Avalonia for VS Code**
-3. Die Solution `Z906.sln` enthält das Avalonia-Projekt. Starten mit
+3. Die Solution `Z906.sln` enthält drei C#-Projekte: `Z906.Desktop`,
+   `Z906.Web` und `Z906.Shared`. Starten mit
    `dotnet run --project desktop/Z906.Desktop` oder F5.
-
-Es gibt genau ein C#-Projekt:
-`desktop\Z906.Desktop\Z906.Desktop.csproj`.
 
 ## Schnellstart (Entwicklung auf dem PC, ohne Hardware)
 
@@ -84,7 +90,8 @@ Die App läuft im Windows-Benachrichtigungsbereich (Tray):
 - Minimieren oder Schließen blendet das Fenster ins Tray (App bleibt aktiv).
 - Klick aufs Tray-Icon öffnet das Fenster wieder.
 - Tray-Menü: **Öffnen** und **Beenden**.
-- Start minimiert im Tray mit dem Argument `--tray` (z. B. für Autostart).
+- Start minimiert im Tray mit dem Argument `--tray` (z. B. für Autostart);
+  nur das initiale Fenster wird versteckt, späteres Öffnen bleibt sichtbar.
 
 ### Installation / Update (Dev)
 
@@ -106,6 +113,52 @@ powershell -ExecutionPolicy Bypass -File scripts\uninstall.ps1
 Optionen: `-InstallDir <Pfad>` (Standard s. o.), `-SelfContained` (bringt die
 .NET-Runtime mit, größer, keine Runtime-Installation nötig), `-Autostart`.
 
+## Web-UI (Avalonia.Browser)
+
+Die Browser-Version nutzt dieselbe Oberfläche und dieselben Klassen wie die
+Desktop-App aus `src/Z906.Shared` (ohne Settings-Tab) und verbindet sich beim
+Start automatisch mit `http://192.168.0.75:8086`.
+
+Benötigt das Workload `wasm-tools-net10`:
+
+```powershell
+dotnet workload install wasm-tools-net10
+dotnet build desktop/Z906.Web/Z906.Web.csproj -c Debug
+dotnet run  --project desktop/Z906.Web/Z906.Web.csproj
+```
+
+Danach <http://localhost:5235/> öffnen. Das Backend muss erreichbar sein
+(CORS ist standardmäßig `*`).
+
+### Web-UI auf dem Pi aktualisieren
+
+Produktiv liegt die UI unter `/home/kevinknickfisch/z906-control/ui` und wird vom Backend
+unter <http://192.168.0.75:8086/ui/> ausgeliefert – kein nginx nötig. Das
+Skript baut lokal das Release, lädt ein Archiv hoch und tauscht das
+Zielverzeichnis atomar aus. SSH/SCP laufen standardmäßig über WSL und nutzen
+dessen Key (`BatchMode`, also keine Passwortabfrage); `sudo -n` startet den
+Service neu und muss auf dem Pi ohne Passwort erlaubt sein.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\deploy-web.ps1
+```
+
+Beim ersten Deployment (oder nach Backend-Änderungen) `-IncludeBackend`
+verwenden. Dann werden zusätzlich `server/`, `z906/` und `requirements.txt`
+hochgeladen und `z906-backend` neu gestartet – so ist der neue `/ui`-Mount
+sofort aktiv:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\deploy-web.ps1 -IncludeBackend
+```
+
+Optionen: `-PiHost` (Standard `kevinknickfisch@192.168.0.75`), `-RemoteUiDir`
+(Standard `/home/kevinknickfisch/z906-control/ui`), `-RemoteBackendDir`
+(Standard `/home/kevinknickfisch/z906-control`), `-Configuration` (Standard `Release`),
+`-RestartBackend` (nur Service-Neustart ohne Backend-Upload) und
+`-UseWindowsSsh` (Windows-OpenSSH statt WSL verwenden, wenn der Key dort
+liegt). Ohne Key muss `BatchMode` im Skript entfernt werden.
+
 ## Betrieb auf dem Raspberry Pi
 
 Getestet auf `raspberrypi` (`192.168.0.75`, Debian 12, Python 3.11, aarch64).
@@ -126,8 +179,8 @@ Voraussetzungen auf dem Pi:
 ### Dauerbetrieb per systemd
 
 `packaging/z906-backend.service` startet das Backend beim Booten und startet es
-bei Fehlern neu. Benutzer/Pfad in der Unit ggf. anpassen (Standard: `pi`,
-`/home/pi/z906-control`). Installieren:
+bei Fehlern neu. Benutzer/Pfad in der Unit ggf. anpassen (Standard:
+`kevinknickfisch`, `/home/kevinknickfisch/z906-control`). Installieren:
 
 ```bash
 sudo cp packaging/z906-backend.service /etc/systemd/system/
@@ -141,7 +194,10 @@ Beim Stoppen der Unit läuft der FastAPI-Lifespan-Shutdown und ruft
 `EEPROM_SAVE` auf, damit Lautstärke/Effekte einen Neustart überleben.
 
 Danach im Heimnetz erreichbar unter `http://192.168.0.75:8086`
-(API-Doku: `http://192.168.0.75:8086/docs`).
+(API-Doku: `http://192.168.0.75:8086/docs`). Die Web-UI liegt unter
+`http://192.168.0.75:8086/ui/` und wird mit `scripts/deploy-web.ps1`
+aktualisiert (siehe oben). `/` leitet dorthin weiter, sobald das UI-Verzeichnis
+vorhanden ist.
 
 > Hinweis: Das Backend lauscht auf `0.0.0.0` und ist damit ohne
 > Authentifizierung im LAN erreichbar. Absicherung (Phase 4 im Projektplan)
@@ -158,6 +214,7 @@ Danach im Heimnetz erreichbar unter `http://192.168.0.75:8086`
 | `Z906_HOST`        | `0.0.0.0`       | Bind-Adresse                                |
 | `Z906_PORT`        | `8086`          | Port                                        |
 | `Z906_CORS_ORIGINS`| `*`             | Erlaubte Origins (Komma-getrennt)           |
+| `Z906_UI_DIR`      | `/home/kevinknickfisch/z906-control/ui` | Statische Web-UI für `/ui`         |
 
 ## HTTP-API
 
@@ -206,4 +263,5 @@ Effekte: `3d`, `2.1`, `4.1`, `none`. Kanäle: `main`, `rear`, `center`, `sub`.
 1. Backend gegen echte Hardware verifizieren (Volumen, Input, Effekt, Temp).
 2. Fehlerbehandlung/Reconnect und optional MQTT (Home Assistant) ergänzen.
 3. Avalonia-Desktop-App gegen diese API bauen (Phase 2).
-4. Avalonia WebAssembly auf dem Pi ausliefern (Phase 3).
+4. Avalonia WebAssembly per `scripts/deploy-web.ps1` auf dem Pi ausliefern (Phase 3).
+5. Zugriff absichern (Auth/HTTPS) und Deploy auf SSH-Key umstellen.

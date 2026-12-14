@@ -1,0 +1,159 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Z906.Desktop.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="760" d:DesignHeight="600"
+             x:Class="Z906.Desktop.Views.DesktopExtrasView"
+             x:DataType="vm:MainViewModel">
+
+    <Grid>
+        <Grid IsVisible="{Binding IsSettings}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="14" Margin="0,0,4,4">
+                    <Border Grid.Row="0" Classes="card">
+                        <StackPanel Spacing="14">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="value" Text="Autostart" />
+                                    <TextBlock Classes="muted"
+                                               Text="Starts minimized in the notification area at sign-in." />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                              IsChecked="{Binding AutostartEnabled, Mode=TwoWay}"
+                                              IsEnabled="{Binding AutostartSupported}" />
+                            </Grid>
+                            <Border Height="1" Background="#1F1F22" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,16,0">
+                                    <TextBlock Classes="value" Text="Auto power" />
+                                    <TextBlock Classes="muted" TextWrapping="Wrap"
+                                               Text="Powers the Z906 on when the app starts and switches it back to standby when the app quits." />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                              IsChecked="{Binding AutoPower, Mode=TwoWay}" />
+                            </Grid>
+                            <TextBlock Classes="muted" TextWrapping="Wrap"
+                                       Text="{Binding SettingsMessage}"
+                                       IsVisible="{Binding HasSettingsMessage}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Classes="card">
+                        <StackPanel Spacing="14">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,16,0">
+                                    <TextBlock Classes="value" Text="Startup profile" />
+                                    <TextBlock Classes="muted" TextWrapping="Wrap"
+                                               Text="Applied at app start when Auto power is enabled." />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                              IsChecked="{Binding ProfileEnabled, Mode=TwoWay}" />
+                            </Grid>
+                            <Border Height="1" Background="#1F1F22" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12"
+                                  IsEnabled="{Binding ProfileEnabled}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Classes="caption" Text="INPUT" />
+                                    <ComboBox HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding AvailableInputs}"
+                                              SelectedItem="{Binding ProfileInput, Mode=TwoWay}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="6">
+                                    <TextBlock Classes="caption" Text="SOUND MODE" />
+                                    <ComboBox HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding AvailableEffects}"
+                                              SelectedItem="{Binding ProfileEffect, Mode=TwoWay}" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                                  RowSpacing="12" ColumnSpacing="12"
+                                  IsEnabled="{Binding ProfileEnabled}">
+                                <StackPanel Spacing="4">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="muted" Text="Master" />
+                                        <TextBlock Grid.Column="1" Classes="muted"
+                                                   Text="{Binding ProfileMain, StringFormat='{}{0:0}'}" />
+                                    </Grid>
+                                    <Slider Minimum="0" Maximum="43" TickFrequency="1"
+                                            IsSnapToTickEnabled="True"
+                                            Value="{Binding ProfileMain, Mode=TwoWay}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="muted" Text="Rear" />
+                                        <TextBlock Grid.Column="1" Classes="muted"
+                                                   Text="{Binding ProfileRear, StringFormat='{}{0:0}'}" />
+                                    </Grid>
+                                    <Slider Minimum="0" Maximum="43" TickFrequency="1"
+                                            IsSnapToTickEnabled="True"
+                                            Value="{Binding ProfileRear, Mode=TwoWay}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Spacing="4">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="muted" Text="Center" />
+                                        <TextBlock Grid.Column="1" Classes="muted"
+                                                   Text="{Binding ProfileCenter, StringFormat='{}{0:0}'}" />
+                                    </Grid>
+                                    <Slider Minimum="0" Maximum="43" TickFrequency="1"
+                                            IsSnapToTickEnabled="True"
+                                            Value="{Binding ProfileCenter, Mode=TwoWay}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="muted" Text="Sub" />
+                                        <TextBlock Grid.Column="1" Classes="muted"
+                                                   Text="{Binding ProfileSub, StringFormat='{}{0:0}'}" />
+                                    </Grid>
+                                    <Slider Minimum="0" Maximum="43" TickFrequency="1"
+                                            IsSnapToTickEnabled="True"
+                                            Value="{Binding ProfileSub, Mode=TwoWay}" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <TextBlock Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center"
+                                           Text="Tip: set the Z906 as desired, then capture it." />
+                                <Button Grid.Column="1" Classes="pill" Content="Use current state"
+                                        Command="{Binding CaptureProfileCommand}"
+                                        IsEnabled="{Binding HasStatus}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="2" Classes="card">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="value" Text="Version" />
+                                <TextBlock Classes="muted" Text="{Binding AppVersion}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="pill" Content="About"
+                                    Command="{Binding NavigateCommand}" CommandParameter="About"
+                                    VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+
+        <Border IsVisible="{Binding IsAbout}" Classes="card" VerticalAlignment="Top">
+            <StackPanel Spacing="18">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="caption" Text="ABOUT" />
+                    <TextBlock Classes="h1" Text="Z906 Control" />
+                    <TextBlock Classes="muted" Text="{Binding AppVersion, StringFormat='Version {0}'}" />
+                </StackPanel>
+
+                <TextBlock Classes="value" TextWrapping="Wrap" Text="{Binding AppDescription}" />
+
+                <Border Background="#141416" CornerRadius="16" Padding="16">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="caption" Text="TECHNOLOGY" />
+                        <TextBlock Classes="muted" TextWrapping="Wrap"
+                                   Text="Avalonia desktop app · Python/FastAPI backend on Raspberry Pi · live status via WebSocket · Logitech Z906 protocol over RS-232 (57600 8O1)." />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -11,9 +11,12 @@ import asyncio
 import logging
 import os
 from contextlib import asynccontextmanager, suppress
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 from z906 import MockClient, SerialClient, Z906Controller
 from z906.models import UnknownValueError, Z906Error
@@ -33,6 +36,7 @@ logging.basicConfig(
 log = logging.getLogger("z906.server")
 
 POLL_INTERVAL = float(os.getenv("Z906_POLL", "1.0"))
+UI_DIR = Path(os.getenv("Z906_UI_DIR", "/home/kevinknickfisch/z906-control/ui"))
 
 
 def _build_client():
@@ -120,6 +124,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+if UI_DIR.is_dir():
+    app.mount("/ui", StaticFiles(directory=UI_DIR, html=True), name="ui")
+
 
 def _run(func, *args):
     try:
@@ -133,7 +140,9 @@ def _run(func, *args):
 
 
 @app.get("/", tags=["meta"])
-def root() -> dict:
+def root() -> object:
+    if UI_DIR.is_dir():
+        return RedirectResponse(url="/ui/")
     return {"name": "Z906 Control API", "docs": "/docs", "websocket": "/ws/status"}
 
 

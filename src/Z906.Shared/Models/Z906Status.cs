@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
-namespace Z906.Desktop.Models;
+namespace Z906.Shared.Models;
 
 /// <summary>Status-Snapshot der Z906-API (snake_case im JSON).</summary>
 public sealed class Z906Status
@@ -33,11 +34,41 @@ public sealed class TempResponse
     public int Temperature { get; set; }
 }
 
-public static class Z906Json
+public sealed class PowerRequest
 {
-    public static readonly JsonSerializerOptions Options = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
-        PropertyNameCaseInsensitive = true,
-    };
+    public bool On { get; set; }
 }
+
+public sealed class MuteRequest
+{
+    public bool On { get; set; }
+}
+
+public sealed class InputRequest
+{
+    public string Input { get; set; } = "";
+}
+
+public sealed class EffectRequest
+{
+    public string Effect { get; set; } = "";
+}
+
+public sealed class VolumeRequest
+{
+    public string Channel { get; set; } = "";
+    public int Level { get; set; }
+}
+
+[JsonSourceGenerationOptions(
+    PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower,
+    PropertyNameCaseInsensitive = true)]
+[JsonSerializable(typeof(Z906Status))]
+[JsonSerializable(typeof(StatusEnvelope))]
+[JsonSerializable(typeof(TempResponse))]
+[JsonSerializable(typeof(PowerRequest))]
+[JsonSerializable(typeof(MuteRequest))]
+[JsonSerializable(typeof(InputRequest))]
+[JsonSerializable(typeof(EffectRequest))]
+[JsonSerializable(typeof(VolumeRequest))]
+public partial class Z906JsonContext : JsonSerializerContext;

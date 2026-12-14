@@ -1,0 +1,439 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Z906.Shared.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="960" d:DesignHeight="720"
+             x:Class="Z906.Shared.Views.MainView"
+             x:DataType="vm:MainViewModel">
+
+    <Design.DataContext>
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <UserControl.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="#0E0E10" />
+            <Setter Property="CornerRadius" Value="26" />
+            <Setter Property="Padding" Value="22" />
+            <Setter Property="BorderBrush" Value="#1F1F22" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BoxShadow" Value="0 10 30 0 #60000000" />
+        </Style>
+        <Style Selector="Border.chip">
+            <Setter Property="Background" Value="#0E0E10" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="13,7" />
+            <Setter Property="BorderBrush" Value="#1F1F22" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+
+        <Style Selector="Button.tile">
+            <Setter Property="Background" Value="#0E0E10" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="CornerRadius" Value="26" />
+            <Setter Property="Padding" Value="22" />
+            <Setter Property="BorderBrush" Value="#1F1F22" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.tile:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#161618" />
+        </Style>
+        <Style Selector="Button.tile:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1C1C1E" />
+        </Style>
+
+        <Style Selector="Button.pill">
+            <Setter Property="Background" Value="#1C1C1E" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="Padding" Value="24,11" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="BorderBrush" Value="#2C2C2E" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.pill:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2C2C2E" />
+        </Style>
+        <Style Selector="Button.accent">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="#000000" />
+            <Setter Property="BorderBrush" Value="#FFFFFF" />
+        </Style>
+        <Style Selector="Button.accent:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#E5E5E7" />
+        </Style>
+        <Style Selector="Button.back">
+            <Setter Property="Background" Value="#1C1C1E" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="CornerRadius" Value="19" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.back:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2C2C2E" />
+        </Style>
+        <Style Selector="Button.link">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.link:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.link:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.link:pointerover TextBlock">
+            <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+        <Style Selector="Button.icon">
+            <Setter Property="Background" Value="#1C1C1E" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="CornerRadius" Value="19" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="BorderBrush" Value="#2C2C2E" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.icon:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2C2C2E" />
+        </Style>
+
+        <Style Selector="TextBlock.caption">
+            <Setter Property="Foreground" Value="#8E8E93" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.title">
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontSize" Value="21" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="TextBlock.h1">
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontSize" Value="30" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="TextBlock.h2">
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.display">
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontSize" Value="56" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="TextBlock.value">
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Foreground" Value="#8E8E93" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid Margin="24" RowDefinitions="Auto,*" RowSpacing="18">
+
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <Button Classes="back" Content="‹" Command="{Binding GoHomeCommand}"
+                        IsVisible="{Binding !IsHome}" />
+                <StackPanel Spacing="0">
+                    <Button Classes="link" Command="{Binding NavigateCommand}" CommandParameter="About"
+                            ToolTip.Tip="About Z906 Control" IsVisible="{Binding HasHostedView}">
+                        <TextBlock Classes="caption" Text="Z906 CONTROL" />
+                    </Button>
+                    <TextBlock Classes="title" Text="Z906 Control"
+                               IsVisible="{Binding !HasHostedView}" />
+                    <TextBlock Classes="title" Text="{Binding SectionTitle}"
+                               IsVisible="{Binding HasHostedView}" />
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Border Classes="chip" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Ellipse Width="8" Height="8" Fill="{Binding ConnectionBrush}" VerticalAlignment="Center" />
+                        <TextBlock Classes="muted" Text="{Binding StatusMessage}" VerticalAlignment="Center"
+                                   MaxWidth="200" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+                <Button Classes="icon"
+                        Command="{Binding OpenHostedCommand}"
+                        ToolTip.Tip="Settings" VerticalAlignment="Center"
+                        IsVisible="{Binding HasHostedView}">
+                    <Path Width="19" Height="19" Stretch="Uniform" Fill="#FFFFFF"
+                          Data="F0 M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94zM12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" x:Name="PageHost" ClipToBounds="True">
+
+            <Grid IsVisible="{Binding IsHome}" RowDefinitions="*,Auto" RowSpacing="12">
+                <Grid Grid.Row="0" RowDefinitions="*,*" ColumnDefinitions="*,*"
+                      RowSpacing="12" ColumnSpacing="12" IsVisible="{Binding HasStatus}">
+                    <Button Classes="tile" Grid.Row="0" Grid.Column="0"
+                            Command="{Binding NavigateCommand}" CommandParameter="Master">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <TextBlock Grid.Row="0" Classes="caption" Text="MASTER VOLUME" />
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Classes="display" Text="{Binding MainLevel, StringFormat='{}{0:0}'}" />
+                                <TextBlock Classes="muted" Text="/ 43" VerticalAlignment="Bottom" Margin="0,0,0,10" />
+                            </StackPanel>
+                            <TextBlock Grid.Row="2" Classes="muted" Text="{Binding CurrentInputLabel}" />
+                        </Grid>
+                    </Button>
+
+                    <Button Classes="tile" Grid.Row="0" Grid.Column="1"
+                            Command="{Binding NavigateCommand}" CommandParameter="Power">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <TextBlock Grid.Row="0" Classes="caption" Text="POWER" />
+                            <TextBlock Grid.Row="1" Classes="h1" Text="{Binding PowerText}" VerticalAlignment="Center" />
+                            <StackPanel Grid.Row="2" Spacing="1">
+                                <TextBlock Classes="muted" Text="{Binding MuteText, StringFormat='Mute: {0}'}" />
+                                <TextBlock Classes="muted" Text="{Binding Temperature, StringFormat='{}{0} °C'}" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+
+                    <Button Classes="tile" Grid.Row="1" Grid.Column="0"
+                            Command="{Binding NavigateCommand}" CommandParameter="Channels">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <TextBlock Grid.Row="0" Classes="caption" Text="CHANNELS" />
+                            <Grid Grid.Row="1" ColumnDefinitions="*,*,*" VerticalAlignment="Center">
+                                <StackPanel Spacing="1">
+                                    <TextBlock Classes="muted" Text="Center" />
+                                    <TextBlock Classes="h2" Text="{Binding CenterLevel, StringFormat='{}{0:0}'}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="1">
+                                    <TextBlock Classes="muted" Text="Rear" />
+                                    <TextBlock Classes="h2" Text="{Binding RearLevel, StringFormat='{}{0:0}'}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="1">
+                                    <TextBlock Classes="muted" Text="Sub" />
+                                    <TextBlock Classes="h2" Text="{Binding SubLevel, StringFormat='{}{0:0}'}" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Grid.Row="2" Classes="muted" Text="Adjust individually" />
+                        </Grid>
+                    </Button>
+
+                    <Button Classes="tile" Grid.Row="1" Grid.Column="1"
+                            Command="{Binding NavigateCommand}" CommandParameter="InputEffects">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <TextBlock Grid.Row="0" Classes="caption" Text="INPUT &amp; MODE" />
+                            <TextBlock Grid.Row="1" Classes="h1" Text="{Binding CurrentInputLabel}"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Row="2" Classes="muted"
+                                       Text="{Binding SelectedEffect, StringFormat='Mode: {0}'}" />
+                        </Grid>
+                    </Button>
+                </Grid>
+
+                <Button Classes="tile" Grid.Row="1" Height="140"
+                        IsVisible="{Binding HasStatus}"
+                        Command="{Binding NavigateCommand}" CommandParameter="Status">
+                    <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="0" Spacing="0">
+                            <TextBlock Classes="caption" Text="STATUS" />
+                            <TextBlock Classes="display" Text="{Binding Temperature, StringFormat='{}{0}°'}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="24,0,0,0" Spacing="2">
+                            <TextBlock Classes="value" Text="{Binding CurrentInputLabel}" />
+                            <TextBlock Classes="muted" Text="{Binding PowerText}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <TextBlock Classes="muted" HorizontalAlignment="Right"
+                                       Text="{Binding LastUpdate, StringFormat='Updated {0}'}" />
+                            <TextBlock Classes="muted" HorizontalAlignment="Right" Text="{Binding RawFrame}"
+                                       MaxWidth="300" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+
+                <Border Grid.RowSpan="2" Classes="card" IsVisible="{Binding IsStatusUnavailable}">
+                    <StackPanel Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Classes="caption" Text="CONNECTION" />
+                        <TextBlock Classes="h1" Text="{Binding OfflineTitle}" />
+                        <TextBlock Classes="muted" TextWrapping="Wrap"
+                                   Text="No data from the backend. Check that the Raspberry Pi is powered on and reachable at the configured URL, then reconnect." />
+                        <Button Classes="pill accent" Content="Reconnect"
+                                HorizontalAlignment="Left" Command="{Binding ConnectCommand}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid IsVisible="{Binding IsMaster}" IsEnabled="{Binding HasStatus}" RowDefinitions="*,Auto" RowSpacing="14">
+                <Border Grid.Row="0" Classes="card">
+                    <StackPanel Spacing="20" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                            <TextBlock Classes="display" Text="{Binding MainLevel, StringFormat='{}{0:0}'}" />
+                            <TextBlock Classes="muted" Text="/ 43" VerticalAlignment="Bottom" Margin="0,0,0,12" />
+                        </StackPanel>
+                        <Slider Minimum="0" Maximum="43" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Value="{Binding MainLevel, Mode=TwoWay}" />
+                        <TextBlock Classes="muted" Text="Overall volume for all channels" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Row="1" Classes="card">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="value" Text="Mute" />
+                            <TextBlock Classes="muted" Text="Set master volume to 0" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding Mute, Mode=TwoWay}" />
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Border IsVisible="{Binding IsChannels}" IsEnabled="{Binding HasStatus}" Classes="card">
+                <StackPanel Spacing="22">
+                    <TextBlock Classes="h2" Text="Channel levels" />
+                    <StackPanel Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="value" Text="Center" />
+                            <TextBlock Grid.Column="1" Classes="value" Text="{Binding CenterLevel, StringFormat='{}{0:0}'}" />
+                        </Grid>
+                        <Slider Minimum="0" Maximum="43" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Value="{Binding CenterLevel, Mode=TwoWay}" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="value" Text="Rear" />
+                            <TextBlock Grid.Column="1" Classes="value" Text="{Binding RearLevel, StringFormat='{}{0:0}'}" />
+                        </Grid>
+                        <Slider Minimum="0" Maximum="43" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Value="{Binding RearLevel, Mode=TwoWay}" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="value" Text="Subwoofer" />
+                            <TextBlock Grid.Column="1" Classes="value" Text="{Binding SubLevel, StringFormat='{}{0:0}'}" />
+                        </Grid>
+                        <Slider Minimum="0" Maximum="43" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Value="{Binding SubLevel, Mode=TwoWay}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Grid IsVisible="{Binding IsInputEffects}" IsEnabled="{Binding HasStatus}" RowDefinitions="Auto,Auto" RowSpacing="14">
+                <Border Grid.Row="0" Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="caption" Text="INPUT" />
+                        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding AvailableInputs}"
+                                  SelectedItem="{Binding SelectedInput, Mode=TwoWay}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Row="1" Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="caption" Text="SOUND MODE" />
+                        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding AvailableEffects}"
+                                  SelectedItem="{Binding SelectedEffect, Mode=TwoWay}" />
+                        <TextBlock Classes="muted" Text="{Binding SelectedEffect, StringFormat='Active: {0}'}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid IsVisible="{Binding IsPower}" IsEnabled="{Binding HasStatus}" RowDefinitions="Auto,Auto" RowSpacing="14">
+                <Border Grid.Row="0" Classes="card">
+                    <StackPanel Spacing="16">
+                        <TextBlock Classes="caption" Text="POWER" />
+                        <TextBlock Classes="display" Text="{Binding PowerText}" />
+                        <Button Classes="pill accent" HorizontalAlignment="Stretch"
+                                Content="{Binding PowerButtonText}" Command="{Binding TogglePowerCommand}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Row="1" Classes="card">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="value" Text="Mute" />
+                            <TextBlock Classes="muted" Text="Set master volume to 0" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding Mute, Mode=TwoWay}" />
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Grid IsVisible="{Binding IsStatus}" RowDefinitions="Auto,Auto,Auto" RowSpacing="14">
+                <Border Grid.Row="0" Classes="card" IsVisible="{Binding IsStatusUnavailable}">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="caption" Text="STATUS" />
+                        <TextBlock Classes="h1" Text="{Binding OfflineTitle}" />
+                        <TextBlock Classes="muted" TextWrapping="Wrap"
+                                   Text="No data from the backend. Check that the Raspberry Pi is powered on and reachable at the configured URL, then reconnect." />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="0" Classes="card" IsVisible="{Binding HasStatus}">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+                          RowSpacing="11" ColumnSpacing="16">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Classes="muted" Text="Input" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Classes="value" HorizontalAlignment="Right"
+                                   Text="{Binding CurrentInputLabel}" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Classes="muted" Text="Temperature" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Classes="value" HorizontalAlignment="Right"
+                                   Text="{Binding Temperature, StringFormat='{}{0} °C'}" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Classes="muted" Text="Power" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Classes="value" HorizontalAlignment="Right"
+                                   Text="{Binding PowerText}" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" Classes="muted" Text="Mute" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Classes="value" HorizontalAlignment="Right"
+                                   Text="{Binding MuteText}" />
+                        <TextBlock Grid.Row="4" Grid.Column="0" Classes="muted" Text="Auto standby" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Classes="value" HorizontalAlignment="Right"
+                                   Text="{Binding AutoStandbyText}" />
+                        <TextBlock Grid.Row="5" Grid.Column="0" Classes="muted" Text="Updated" />
+                        <TextBlock Grid.Row="5" Grid.Column="1" Classes="value" HorizontalAlignment="Right"
+                                   Text="{Binding LastUpdate}" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="caption" Text="CONNECTION" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <TextBox Text="{Binding ServerUrl}" PlaceholderText="http://192.168.0.75:8086" />
+                            <Button Grid.Column="1" Classes="pill accent" Content="Connect"
+                                    Command="{Binding ConnectCommand}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="2" Classes="card" IsVisible="{Binding HasStatus}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="caption" Text="RAW FRAME (DEBUG)" />
+                        <TextBlock Text="{Binding RawFrame}" FontFamily="Consolas,monospace"
+                                   FontSize="12" Foreground="#8E8E93" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border IsVisible="{Binding IsHostedSection}">
+                <ContentControl Content="{Binding HostedView}" />
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

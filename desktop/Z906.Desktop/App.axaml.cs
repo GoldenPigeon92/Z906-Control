@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using CommunityToolkit.Mvvm.Input;
 using Z906.Desktop.ViewModels;
 using Z906.Desktop.Views;
 
@@ -30,13 +31,16 @@ public partial class App : Application
                      || a.Equals("--minimized", StringComparison.OrdinalIgnoreCase)) == true;
 
             _viewModel = new MainViewModel();
+            _viewModel.HostedView = new DesktopExtrasView { DataContext = _viewModel };
+            _viewModel.OpenHostedCommand = new RelayCommand(_viewModel.OpenSettings);
             _window = new MainWindow
             {
                 DataContext = _viewModel,
             };
+            _viewModel.Start();
 
             if (startInTray)
-                _window.Opened += (_, _) => _window?.Hide();
+                _window.Opened += OnInitialWindowOpened;
 
             desktop.MainWindow = _window;
             desktop.ShutdownRequested += OnShutdownRequested;
@@ -80,6 +84,15 @@ public partial class App : Application
         {
             // best effort during process exit
         }
+    }
+
+    private void OnInitialWindowOpened(object? sender, EventArgs e)
+    {
+        if (_window is null)
+            return;
+
+        _window.Opened -= OnInitialWindowOpened;
+        _window.Hide();
     }
 
     private void OnTrayClicked(object? sender, EventArgs e) => ShowWindow();
