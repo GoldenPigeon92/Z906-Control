@@ -31,6 +31,8 @@ public partial class MainViewModel : ObservableObject
 {
     private static readonly IBrush ConnectedBrush = new SolidColorBrush(Color.Parse("#3ECF8E"));
     private static readonly IBrush DisconnectedBrush = new SolidColorBrush(Color.Parse("#E5534B"));
+    private static readonly TimeSpan VolumeSendDelay = TimeSpan.FromMilliseconds(150);
+    private static readonly TimeSpan VolumeStatusHold = TimeSpan.FromMilliseconds(350);
 
     private static readonly (string Label, string Value)[] InputOptions =
     {
@@ -49,6 +51,7 @@ public partial class MainViewModel : ObservableObject
         InputOptions.ToDictionary(o => o.Value, o => o.Label);
 
     private readonly Dictionary<string, CancellationTokenSource> _volumeDebounce = new();
+    private readonly Dictionary<string, PendingVolume> _pendingVolumes = new();
     private Z906ApiClient? _api;
     private StatusWebSocketClient? _live;
     private CancellationTokenSource? _lifetime;
@@ -338,6 +341,11 @@ public partial class MainViewModel : ObservableObject
         StatusMessage = message;
         HasStatus = false;
 
+        foreach (var cts in _volumeDebounce.Values)
+            cts.Cancel();
+        _volumeDebounce.Clear();
+        _pendingVolumes.Clear();
+
         _applyingStatus = true;
         try
         {
@@ -366,31 +374,53 @@ public partial class MainViewModel : ObservableObject
         if (_applyingStatus || _api is null)
             return;
 
+        var pending = new PendingVolume((int)Math.Round(value));
+        _pendingVolumes[channel] = pending;
+
         if (_volumeDebounce.TryGetValue(channel, out var previous))
             previous.Cancel();
 
         var cts = new CancellationTokenSource();
         _volumeDebounce[channel] = cts;
-        _ = SendVolumeDebouncedAsync(channel, (int)Math.Round(value), cts.Token);
+        _ = SendVolumeDebouncedAsync(channel, pending, cts.Token);
     }
 
-    private async Task SendVolumeDebouncedAsync(string channel, int level, CancellationToken ct)
+    private async Task SendVolumeDebouncedAsync(string channel, PendingVolume pending, CancellationToken ct)
     {
         try
         {
-            await Task.Delay(140, ct);
+            await Task.Delay(VolumeSendDelay, ct);
             if (_api is null)
                 return;
-            var status = await _api.SetVolumeAsync(channel, level, ct);
-            Dispatcher.UIThread.Post(() => ApplyStatus(status, updateSelections: false));
+
+            var status = await _api.SetVolumeAsync(channel, pending.Level, ct);
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (!ct.IsCancellationRequested)
+                    ApplyStatus(status, updateSelections: false);
+            });
+
+            await Task.Delay(VolumeStatusHold, ct);
+            Dispatcher.UIThread.Post(() => ClearPendingVolume(channel, pending));
         }
         catch (OperationCanceledException)
         {
+            Dispatcher.UIThread.Post(() => ClearPendingVolume(channel, pending));
         }
         catch (Exception ex)
         {
-            Dispatcher.UIThread.Post(() => StatusMessage = "Error: " + ex.Message);
+            Dispatcher.UIThread.Post(() =>
+            {
+                ClearPendingVolume(channel, pending);
+                StatusMessage = "Error: " + ex.Message;
+            });
         }
+    }
+
+    private void ClearPendingVolume(string channel, PendingVolume pending)
+    {
+        if (_pendingVolumes.TryGetValue(channel, out var current) && ReferenceEquals(current, pending))
+            _pendingVolumes.Remove(channel);
     }
 
     private async Task TemperatureLoopAsync(CancellationToken ct)
@@ -430,10 +460,14 @@ public partial class MainViewModel : ObservableObject
         try
         {
             HasStatus = true;
-            MainLevel = status.MainLevel;
-            RearLevel = status.RearLevel;
-            CenterLevel = status.CenterLevel;
-            SubLevel = status.SubLevel;
+            if (!_pendingVolumes.ContainsKey("main"))
+                MainLevel = status.MainLevel;
+            if (!_pendingVolumes.ContainsKey("rear"))
+                RearLevel = status.RearLevel;
+            if (!_pendingVolumes.ContainsKey("center"))
+                CenterLevel = status.CenterLevel;
+            if (!_pendingVolumes.ContainsKey("sub"))
+                SubLevel = status.SubLevel;
             Mute = status.Mute;
             Standby = status.Standby;
             AutoStandby = status.AutoStandby;
@@ -473,6 +507,13 @@ public partial class MainViewModel : ObservableObject
     }
 
     public virtual Task ShutdownAsync() => Task.CompletedTask;
+
+    private sealed class PendingVolume
+    {
+        public PendingVolume(int level) => Level = level;
+
+        public int Level { get; }
+    }
 
     private static string EffectKeyFor(string inputName) => inputName switch
     {
