@@ -260,7 +260,6 @@ Effekte: `3d`, `2.1`, `4.1`, `none`. Kanäle: `main`, `rear`, `center`, `sub`.
 
 ## Nächste Schritte
 - größere Volume slider wie bei Apple
-- Möglichkeit Avalonia.Web zu verschnellern
 
 1. Backend gegen echte Hardware verifizieren (Volumen, Input, Effekt, Temp).
 2. Fehlerbehandlung/Reconnect und optional MQTT (Home Assistant) ergänzen.
