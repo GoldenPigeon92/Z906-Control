@@ -21,14 +21,14 @@
     </TrayIcon.Icons>
 
     <Application.Resources>
-        <!-- Weiße Akzente für Slider, ToggleSwitch etc. -->
-        <Color x:Key="SystemAccentColor">#FFFFFFFF</Color>
-        <Color x:Key="SystemAccentColorLight1">#FFFFFFFF</Color>
-        <Color x:Key="SystemAccentColorLight2">#FFFFFFFF</Color>
-        <Color x:Key="SystemAccentColorLight3">#FFF2F2F2</Color>
-        <Color x:Key="SystemAccentColorDark1">#FFE5E5E7</Color>
-        <Color x:Key="SystemAccentColorDark2">#FFC7C7CC</Color>
-        <Color x:Key="SystemAccentColorDark3">#FF8E8E93</Color>
+        <!-- Apple-Blau für ToggleSwitch, Auswahl und primäre Aktionen -->
+        <Color x:Key="SystemAccentColor">#FF007AFF</Color>
+        <Color x:Key="SystemAccentColorLight1">#FF339CFF</Color>
+        <Color x:Key="SystemAccentColorLight2">#FF66B8FF</Color>
+        <Color x:Key="SystemAccentColorLight3">#FF99D1FF</Color>
+        <Color x:Key="SystemAccentColorDark1">#FF0062CC</Color>
+        <Color x:Key="SystemAccentColorDark2">#FF004A99</Color>
+        <Color x:Key="SystemAccentColorDark3">#FF003366</Color>
     </Application.Resources>
 
     <Application.DataTemplates>
@@ -37,5 +37,11 @@
 
     <Application.Styles>
         <Fluent2Theme />
+        <Style Selector="Window">
+            <Setter Property="FontFamily" Value="Bahnschrift, Inter, Segoe UI" />
+        </Style>
+        <Style Selector="UserControl">
+            <Setter Property="FontFamily" Value="Bahnschrift, Inter, Segoe UI" />
+        </Style>
     </Application.Styles>
 </Application>

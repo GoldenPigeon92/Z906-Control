@@ -36,9 +36,9 @@ public partial class MainViewModel : SharedMainViewModel
         ProfileInput = TryGetInputLabel(_settings.ProfileInput, out var profileInputLabel)
             ? profileInputLabel
             : AvailableInputs[0];
-        ProfileEffect = AvailableEffects.Contains(_settings.ProfileEffect)
-            ? _settings.ProfileEffect
-            : "none";
+        ProfileEffect = TryGetEffectLabel(_settings.ProfileEffect, out var profileEffectLabel)
+            ? profileEffectLabel
+            : "Direct";
         ProfileMain = _settings.ProfileMain;
         ProfileRear = _settings.ProfileRear;
         ProfileCenter = _settings.ProfileCenter;
@@ -59,9 +59,9 @@ public partial class MainViewModel : SharedMainViewModel
 
     [ObservableProperty] public partial bool ProfileEnabled { get; set; }
 
-    [ObservableProperty] public partial string ProfileInput { get; set; } = "1 (trs-5.1)";
+    [ObservableProperty] public partial string ProfileInput { get; set; } = "TRS 5.1";
 
-    [ObservableProperty] public partial string ProfileEffect { get; set; } = "none";
+    [ObservableProperty] public partial string ProfileEffect { get; set; } = "Direct";
 
     [ObservableProperty] public partial double ProfileMain { get; set; } = 11;
 
@@ -102,7 +102,8 @@ public partial class MainViewModel : SharedMainViewModel
 
         if (TryGetInputValue(CurrentInputLabel, out var rawInput))
             _settings.ProfileInput = rawInput;
-        _settings.ProfileEffect = SelectedEffect;
+        if (TryGetEffectValue(SelectedEffect, out var rawEffect))
+            _settings.ProfileEffect = rawEffect;
         _settings.ProfileMain = (int)Math.Round(MainLevel);
         _settings.ProfileRear = (int)Math.Round(RearLevel);
         _settings.ProfileCenter = (int)Math.Round(CenterLevel);
@@ -155,8 +156,8 @@ public partial class MainViewModel : SharedMainViewModel
             if (TryGetInputValue(ProfileInput, out var input))
                 ApplyStatus(await api.SetInputAsync(input));
 
-            if (!string.IsNullOrEmpty(ProfileEffect))
-                ApplyStatus(await api.SetEffectAsync(ProfileEffect));
+            if (TryGetEffectValue(ProfileEffect, out var effect))
+                ApplyStatus(await api.SetEffectAsync(effect));
 
             ApplyStatus(await api.SetVolumeAsync("rear", (int)Math.Round(ProfileRear)));
             ApplyStatus(await api.SetVolumeAsync("center", (int)Math.Round(ProfileCenter)));
@@ -246,9 +247,9 @@ public partial class MainViewModel : SharedMainViewModel
 
     partial void OnProfileEffectChanged(string value)
     {
-        if (_suppressProfile || string.IsNullOrEmpty(value))
+        if (_suppressProfile || !TryGetEffectValue(value, out var raw))
             return;
-        _settings.ProfileEffect = value;
+        _settings.ProfileEffect = raw;
         _settings.Save();
     }
 
@@ -293,6 +294,6 @@ public partial class MainViewModel : SharedMainViewModel
             var plus = info.IndexOf('+');
             return plus >= 0 ? info[..plus] : info;
         }
-        return asm.GetName().Version?.ToString(3) ?? "0.1.0";
+        return asm.GetName().Version?.ToString(3) ?? "1.0.1";
     }
 }

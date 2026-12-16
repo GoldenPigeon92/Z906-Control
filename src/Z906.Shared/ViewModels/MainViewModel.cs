@@ -36,12 +36,20 @@ public partial class MainViewModel : ObservableObject
 
     private static readonly (string Label, string Value)[] InputOptions =
     {
-        ("1 (trs-5.1)", "trs-5.1"),
-        ("2 (rca-2.0)", "rca-2.0"),
-        ("3 (optical-1)", "optical-1"),
-        ("4 (optical-2)", "optical-2"),
-        ("5 (coaxial)", "coaxial"),
+        ("TRS 5.1", "trs-5.1"),
+        ("RCA Stereo", "rca-2.0"),
+        ("Optical 1", "optical-1"),
+        ("Optical 2", "optical-2"),
+        ("Coaxial", "coaxial"),
         ("AUX", "aux"),
+    };
+
+    private static readonly (string Label, string Value)[] EffectOptions =
+    {
+        ("3D", "3d"),
+        ("2.1", "2.1"),
+        ("4.1", "4.1"),
+        ("Direct", "none"),
     };
 
     private static readonly Dictionary<string, string> InputLabelToValue =
@@ -49,6 +57,12 @@ public partial class MainViewModel : ObservableObject
 
     private static readonly Dictionary<string, string> InputValueToLabel =
         InputOptions.ToDictionary(o => o.Value, o => o.Label);
+
+    private static readonly Dictionary<string, string> EffectLabelToValue =
+        EffectOptions.ToDictionary(o => o.Label, o => o.Value);
+
+    private static readonly Dictionary<string, string> EffectValueToLabel =
+        EffectOptions.ToDictionary(o => o.Value, o => o.Label);
 
     private readonly Dictionary<string, CancellationTokenSource> _volumeDebounce = new();
     private readonly Dictionary<string, PendingVolume> _pendingVolumes = new();
@@ -61,7 +75,7 @@ public partial class MainViewModel : ObservableObject
 
     public string[] AvailableInputs { get; } = InputOptions.Select(o => o.Label).ToArray();
 
-    public string[] AvailableEffects { get; } = { "3d", "2.1", "4.1", "none" };
+    public string[] AvailableEffects { get; } = EffectOptions.Select(o => o.Label).ToArray();
 
     public ICommand? OpenHostedCommand { get; set; }
 
@@ -128,15 +142,20 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty] public partial int SignalStatus { get; set; }
 
-    [ObservableProperty] public partial string SelectedInput { get; set; } = "3 (optical-1)";
+    [ObservableProperty] public partial string SelectedInput { get; set; } = "Optical 1";
 
-    [ObservableProperty] public partial string SelectedEffect { get; set; } = "none";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedEffectLabel))]
+    public partial string SelectedEffect { get; set; } = "Direct";
 
     [ObservableProperty] public partial string RawFrame { get; set; } = "";
 
     [ObservableProperty] public partial string LastUpdate { get; set; } = "-";
 
     public IBrush ConnectionBrush => HasStatus ? ConnectedBrush : DisconnectedBrush;
+
+    public string SelectedEffectLabel =>
+        EffectValueToLabel.TryGetValue(SelectedEffect, out var label) ? label : SelectedEffect;
 
     public bool IsStatusUnavailable => !HasStatus;
 
@@ -194,8 +213,9 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void SelectEffect(string effect)
     {
-        if (!string.IsNullOrEmpty(effect))
-            SelectedEffect = effect;
+        if (string.IsNullOrEmpty(effect))
+            return;
+        SelectedEffect = EffectValueToLabel.TryGetValue(effect, out var label) ? label : effect;
     }
 
     [RelayCommand]
@@ -327,7 +347,9 @@ public partial class MainViewModel : ObservableObject
     {
         if (_suppressSelection || _applyingStatus || _api is null || string.IsNullOrEmpty(value))
             return;
-        _ = SendAsync(api => api.SetEffectAsync(value));
+        if (!EffectLabelToValue.TryGetValue(value, out var raw))
+            return;
+        _ = SendAsync(api => api.SetEffectAsync(raw));
     }
 
     partial void OnMainLevelChanged(double value) => ScheduleVolume("main", value);
@@ -484,7 +506,7 @@ public partial class MainViewModel : ObservableObject
                 _suppressSelection = true;
                 SelectedInput = CurrentInputLabel;
                 if (status.Effects.TryGetValue(EffectKeyFor(status.CurrentInputName), out var effect))
-                    SelectedEffect = effect;
+                    SelectedEffect = EffectValueToLabel.TryGetValue(effect, out var effectLabel) ? effectLabel : effect;
                 _suppressSelection = false;
             }
         }
@@ -501,6 +523,12 @@ public partial class MainViewModel : ObservableObject
 
     protected static bool TryGetInputLabel(string value, out string label)
         => InputValueToLabel.TryGetValue(value, out label!);
+
+    protected static bool TryGetEffectValue(string label, out string value)
+        => EffectLabelToValue.TryGetValue(label, out value!);
+
+    protected static bool TryGetEffectLabel(string value, out string label)
+        => EffectValueToLabel.TryGetValue(value, out label!);
 
     protected virtual void OnStatusApplied(Z906Status status)
     {
