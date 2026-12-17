@@ -51,7 +51,7 @@ try {
     if ($IncludeBackend) {
         $backendArchive = Join-Path $env:TEMP ("z906-backend-" + [guid]::NewGuid().ToString("N") + ".tar.gz")
         $archives += $backendArchive
-        & tar -czf $backendArchive -C $repoRoot server z906 requirements.txt
+        & tar -czf $backendArchive -C $repoRoot server z906 requirements.txt VERSION
         if ($LASTEXITCODE -ne 0) { throw "backend tar failed with exit code $LASTEXITCODE" }
 
         Invoke-Scp $backendArchive "/tmp/z906-backend.tar.gz"

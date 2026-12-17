@@ -37,6 +37,8 @@ log = logging.getLogger("z906.server")
 
 POLL_INTERVAL = float(os.getenv("Z906_POLL", "1.0"))
 UI_DIR = Path(os.getenv("Z906_UI_DIR", "/home/kevinknickfisch/z906-control/ui"))
+VERSION_FILE = Path(__file__).resolve().parent.parent / "VERSION"
+APP_VERSION = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.is_file() else "0.0.0"
 
 
 def _build_client():
@@ -113,7 +115,7 @@ async def lifespan(_: FastAPI):
         controller.client.close()
 
 
-app = FastAPI(title="Z906 Control", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Z906 Control", version=APP_VERSION, lifespan=lifespan)
 
 _origins = [o.strip() for o in os.getenv("Z906_CORS_ORIGINS", "*").split(",") if o.strip()]
 app.add_middleware(
@@ -149,6 +151,11 @@ def root() -> object:
 @app.get("/api/health", tags=["meta"])
 def health() -> dict:
     return {"ok": True, "device": controller.client.device}
+
+
+@app.get("/api/version", tags=["meta"])
+def version() -> dict:
+    return {"name": "Z906 Control", "version": APP_VERSION}
 
 
 @app.get("/api/status", tags=["status"])

@@ -35,9 +35,8 @@ if (-not (Test-Path $project)) {
     throw "Projekt nicht gefunden: $project"
 }
 
-# Version aus der csproj lesen
-[xml]$csproj = Get-Content -Path $project
-$version = @($csproj.Project.PropertyGroup.Version) | Where-Object { $_ } | Select-Object -First 1
+# Version aus der zentralen VERSION-Datei lesen
+$version = (Get-Content -Raw -Path (Join-Path $repoRoot 'VERSION')).Trim()
 if (-not $version) { $version = '0.0.0' }
 
 Write-Host "Z906 Control $version wird installiert nach:" -ForegroundColor Cyan

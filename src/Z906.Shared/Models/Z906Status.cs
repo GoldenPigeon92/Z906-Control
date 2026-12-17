@@ -34,6 +34,12 @@ public sealed class TempResponse
     public int Temperature { get; set; }
 }
 
+public sealed class VersionResponse
+{
+    public string Name { get; set; } = "";
+    public string Version { get; set; } = "";
+}
+
 public sealed class PowerRequest
 {
     public bool On { get; set; }
@@ -66,6 +72,7 @@ public sealed class VolumeRequest
 [JsonSerializable(typeof(Z906Status))]
 [JsonSerializable(typeof(StatusEnvelope))]
 [JsonSerializable(typeof(TempResponse))]
+[JsonSerializable(typeof(VersionResponse))]
 [JsonSerializable(typeof(PowerRequest))]
 [JsonSerializable(typeof(MuteRequest))]
 [JsonSerializable(typeof(InputRequest))]

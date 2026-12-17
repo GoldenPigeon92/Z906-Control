@@ -152,6 +152,8 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty] public partial string LastUpdate { get; set; } = "-";
 
+    [ObservableProperty] public partial string ServerVersion { get; set; } = "-";
+
     public IBrush ConnectionBrush => HasStatus ? ConnectedBrush : DisconnectedBrush;
 
     public string SelectedEffectLabel =>
@@ -260,6 +262,20 @@ public partial class MainViewModel : ObservableObject
 
             _ = live.RunAsync(token);
             _ = TemperatureLoopAsync(token);
+
+            using (var versionCts = CancellationTokenSource.CreateLinkedTokenSource(token))
+            {
+                versionCts.CancelAfter(TimeSpan.FromSeconds(2));
+                try
+                {
+                    var info = await api.GetVersionAsync(versionCts.Token);
+                    ServerVersion = string.IsNullOrWhiteSpace(info.Version) ? "-" : info.Version;
+                }
+                catch
+                {
+                    ServerVersion = "unknown";
+                }
+            }
 
             using (var startupCts = CancellationTokenSource.CreateLinkedTokenSource(token))
             {

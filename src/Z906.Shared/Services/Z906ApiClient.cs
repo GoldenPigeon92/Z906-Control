@@ -61,6 +61,10 @@ public sealed class Z906ApiClient : IDisposable
         return temp?.Temperature ?? 0;
     }
 
+    public async Task<VersionResponse> GetVersionAsync(CancellationToken ct = default)
+        => await _http.GetFromJsonAsync("/api/version", Z906JsonContext.Default.VersionResponse, ct)
+           ?? throw new InvalidOperationException("Leere Versions-Antwort");
+
     public Task<Z906Status> SetPowerAsync(bool on, CancellationToken ct = default)
         => PostAsync("/api/power", new PowerRequest { On = on }, Z906JsonContext.Default.PowerRequest, ct);
 

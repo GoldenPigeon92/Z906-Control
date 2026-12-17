@@ -53,8 +53,7 @@
             <Setter Property="Background" Value="#E6141416" />
             <Setter Property="CornerRadius" Value="26" />
             <Setter Property="Padding" Value="24" />
-            <Setter Property="BorderBrush" Value="#242427" />
-            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="BoxShadow" Value="0 12 36 0 #50000000" />
         </Style>
         <Style Selector="Border.chip">
@@ -70,8 +69,7 @@
             <Setter Property="Foreground" Value="#FFFFFF" />
             <Setter Property="CornerRadius" Value="26" />
             <Setter Property="Padding" Value="24" />
-            <Setter Property="BorderBrush" Value="#242427" />
-            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -506,6 +504,8 @@
                             <Button Grid.Column="1" Classes="pill accent" Content="Connect"
                                     Command="{Binding ConnectCommand}" />
                         </Grid>
+                        <TextBlock Classes="muted"
+                                   Text="{Binding ServerVersion, StringFormat='Server version: {0}'}" />
                     </StackPanel>
                 </Border>
 
