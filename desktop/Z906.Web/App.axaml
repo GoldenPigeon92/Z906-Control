@@ -1,5 +1,6 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:media="using:Avalonia.Media"
              x:Class="Z906.Web.App"
              RequestedThemeVariant="Dark">
 
@@ -11,6 +12,8 @@
         <Color x:Key="SystemAccentColorDark1">#FF0062CC</Color>
         <Color x:Key="SystemAccentColorDark2">#FF004A99</Color>
         <Color x:Key="SystemAccentColorDark3">#FF003366</Color>
+        <media:SolidColorBrush x:Key="RootBackground" Color="#0B0B0D" />
+        <media:SolidColorBrush x:Key="CardBackground" Color="#E6141416" />
     </Application.Resources>
 
     <Application.Styles>

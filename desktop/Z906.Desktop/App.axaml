@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Z906.Desktop.App"
              xmlns:local="using:Z906.Desktop"
+             xmlns:media="using:Avalonia.Media"
              RequestedThemeVariant="Dark">
 
     <!-- Tray-Icon im Windows-Benachrichtigungsbereich -->
@@ -29,6 +30,8 @@
         <Color x:Key="SystemAccentColorDark1">#FF0062CC</Color>
         <Color x:Key="SystemAccentColorDark2">#FF004A99</Color>
         <Color x:Key="SystemAccentColorDark3">#FF003366</Color>
+        <media:SolidColorBrush x:Key="RootBackground" Color="#00000000" />
+        <media:SolidColorBrush x:Key="CardBackground" Color="#C4141416" />
     </Application.Resources>
 
     <Application.DataTemplates>

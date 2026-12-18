@@ -9,7 +9,9 @@
         Title="Z906 Control"
         Width="760" Height="600"
         MinWidth="680" MinHeight="560"
-        Background="#0B0B0D"
+        Background="Transparent"
+        TransparencyLevelHint="AcrylicBlur"
+        TransparencyBackgroundFallback="#0B0B0D"
         Foreground="#FFFFFF">
 
     <shared:MainView />

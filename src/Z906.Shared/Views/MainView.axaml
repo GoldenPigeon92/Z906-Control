@@ -8,7 +8,7 @@
              mc:Ignorable="d" d:DesignWidth="960" d:DesignHeight="720"
              x:Class="Z906.Shared.Views.MainView"
              x:DataType="vm:MainViewModel"
-             Background="#0B0B0D">
+             Background="{DynamicResource RootBackground}">
 
     <Design.DataContext>
         <vm:MainViewModel />
@@ -51,7 +51,7 @@
 
     <UserControl.Styles>
         <Style Selector="Border.card">
-            <Setter Property="Background" Value="#E6141416" />
+            <Setter Property="Background" Value="{DynamicResource CardBackground}" />
             <Setter Property="CornerRadius" Value="26" />
             <Setter Property="Padding" Value="24" />
             <Setter Property="BorderThickness" Value="0" />
@@ -66,7 +66,7 @@
         </Style>
 
         <Style Selector="Button.tile">
-            <Setter Property="Background" Value="#E6141416" />
+            <Setter Property="Background" Value="{DynamicResource CardBackground}" />
             <Setter Property="Foreground" Value="#FFFFFF" />
             <Setter Property="CornerRadius" Value="26" />
             <Setter Property="Padding" Value="24" />
@@ -212,7 +212,7 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid Margin="24" RowDefinitions="Auto,*" RowSpacing="18" Background="#0B0B0D">
+    <Grid Margin="24" RowDefinitions="Auto,*" RowSpacing="18" Background="{DynamicResource RootBackground}">
 
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
