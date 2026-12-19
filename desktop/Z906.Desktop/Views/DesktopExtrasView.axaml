@@ -4,8 +4,41 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="760" d:DesignHeight="600"
-             x:Class="Z906.Desktop.Views.DesktopExtrasView"
-             x:DataType="vm:MainViewModel">
+              x:Class="Z906.Desktop.Views.DesktopExtrasView"
+              x:DataType="vm:MainViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.pill">
+            <Setter Property="Background" Value="#007AFF" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#007AFF" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="Padding" Value="24,11" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.pill /template/ ContentPresenter">
+            <Setter Property="Background" Value="#007AFF" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#007AFF" />
+        </Style>
+        <Style Selector="Button.pill:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#0062CC" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#0062CC" />
+        </Style>
+        <Style Selector="Button.pill:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#004A99" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#004A99" />
+        </Style>
+        <Style Selector="Button.pill TextBlock">
+            <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+    </UserControl.Styles>
 
     <Grid>
         <Grid IsVisible="{Binding IsSettings}">

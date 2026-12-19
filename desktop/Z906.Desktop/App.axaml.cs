@@ -32,7 +32,7 @@ public partial class App : Application
 
             _viewModel = new MainViewModel();
             _viewModel.HostedView = new DesktopExtrasView { DataContext = _viewModel };
-            _viewModel.OpenHostedCommand = new RelayCommand(_viewModel.OpenSettings);
+            _viewModel.OpenHostedCommand = new RelayCommand(_viewModel.ToggleSettings);
             _window = new MainWindow
             {
                 DataContext = _viewModel,

@@ -40,6 +40,32 @@
 
     <Application.Styles>
         <Fluent2Theme />
+        <Style Selector="Button.pill">
+            <Setter Property="Background" Value="#007AFF" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#007AFF" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="Padding" Value="24,11" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.pill /template/ ContentPresenter">
+            <Setter Property="Background" Value="#007AFF" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#007AFF" />
+        </Style>
+        <Style Selector="Button.pill:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#0062CC" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#0062CC" />
+        </Style>
+        <Style Selector="Button.pill:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#004A99" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#004A99" />
+        </Style>
         <Style Selector="Window">
             <Setter Property="FontFamily" Value="Bahnschrift, Inter, Segoe UI" />
         </Style>

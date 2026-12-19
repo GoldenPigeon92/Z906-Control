@@ -7,6 +7,7 @@ using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Transformation;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -31,6 +32,8 @@ public partial class MainViewModel : ObservableObject
 {
     private static readonly IBrush ConnectedBrush = new SolidColorBrush(Color.Parse("#3ECF8E"));
     private static readonly IBrush DisconnectedBrush = new SolidColorBrush(Color.Parse("#E5534B"));
+    private static readonly ITransform SettingsIconClosed = TransformOperations.Parse("rotate(0deg)");
+    private static readonly ITransform SettingsIconOpen = TransformOperations.Parse("rotate(30deg)");
     private static readonly TimeSpan VolumeSendDelay = TimeSpan.FromMilliseconds(150);
     private static readonly TimeSpan VolumeStatusHold = TimeSpan.FromMilliseconds(350);
 
@@ -96,9 +99,12 @@ public partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsAbout))]
     [NotifyPropertyChangedFor(nameof(IsHostedSection))]
     [NotifyPropertyChangedFor(nameof(SectionTitle))]
+    [NotifyPropertyChangedFor(nameof(SettingsIconTransform))]
     public partial AppSection CurrentSection { get; set; } = AppSection.Home;
 
     [ObservableProperty] public partial string ServerUrl { get; set; } = "http://192.168.0.75:8086";
+
+    [ObservableProperty] public partial bool IsEditingServerUrl { get; set; }
 
     [ObservableProperty] public partial bool IsConnected { get; set; }
 
@@ -173,6 +179,8 @@ public partial class MainViewModel : ObservableObject
     public bool IsAbout => CurrentSection == AppSection.About;
     public bool IsHostedSection => CurrentSection is AppSection.Settings or AppSection.About;
 
+    public ITransform SettingsIconTransform => IsSettings ? SettingsIconOpen : SettingsIconClosed;
+
     public string SectionTitle => CurrentSection switch
     {
         AppSection.Master => "Master Volume",
@@ -213,6 +221,9 @@ public partial class MainViewModel : ObservableObject
     private void GoHome() => CurrentSection = AppSection.Home;
 
     [RelayCommand]
+    private void ToggleServerUrlEditor() => IsEditingServerUrl = !IsEditingServerUrl;
+
+    [RelayCommand]
     private void SelectEffect(string effect)
     {
         if (string.IsNullOrEmpty(effect))
@@ -227,6 +238,7 @@ public partial class MainViewModel : ObservableObject
             return;
 
         IsBusy = true;
+        IsEditingServerUrl = false;
         MarkDisconnected("Connecting …");
         try
         {

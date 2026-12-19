@@ -79,7 +79,8 @@ public partial class MainViewModel : SharedMainViewModel
 
     public bool HasSettingsMessage => !string.IsNullOrEmpty(SettingsMessage);
 
-    public void OpenSettings() => CurrentSection = AppSection.Settings;
+    public void ToggleSettings() =>
+        CurrentSection = CurrentSection == AppSection.Settings ? AppSection.Home : AppSection.Settings;
 
     [CommunityToolkit.Mvvm.Input.RelayCommand]
     private void CaptureProfile()

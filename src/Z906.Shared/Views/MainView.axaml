@@ -3,6 +3,7 @@
              xmlns:vm="using:Z906.Shared.ViewModels"
              xmlns:media="using:Avalonia.Media"
              xmlns:animations="using:Avalonia.Animation"
+             xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="960" d:DesignHeight="720"
@@ -47,6 +48,16 @@
         <media:SolidColorBrush x:Key="SliderContainerBackgroundPointerOver" Color="#00000000" />
         <media:SolidColorBrush x:Key="SliderContainerBackgroundPressed" Color="#00000000" />
         <media:SolidColorBrush x:Key="SliderContainerBackgroundDisabled" Color="#00000000" />
+        <media:SolidColorBrush x:Key="ChipBackground" Color="#CC141416" />
+        <media:SolidColorBrush x:Key="ButtonBackground" Color="#007AFF" />
+        <media:SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#0062CC" />
+        <media:SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#004A99" />
+        <media:SolidColorBrush x:Key="TurnOnBackground" Color="#30D158" />
+        <media:SolidColorBrush x:Key="TurnOnBackgroundPointerOver" Color="#4CD968" />
+        <media:SolidColorBrush x:Key="TurnOnBackgroundPressed" Color="#248A3D" />
+        <media:SolidColorBrush x:Key="StandbyBackground" Color="#FF3B30" />
+        <media:SolidColorBrush x:Key="StandbyBackgroundPointerOver" Color="#FF5F56" />
+        <media:SolidColorBrush x:Key="StandbyBackgroundPressed" Color="#D70015" />
     </UserControl.Resources>
 
     <UserControl.Styles>
@@ -58,7 +69,7 @@
             <Setter Property="BoxShadow" Value="0 12 36 0 #50000000" />
         </Style>
         <Style Selector="Border.chip">
-            <Setter Property="Background" Value="#CC141416" />
+            <Setter Property="Background" Value="{DynamicResource ChipBackground}" />
             <Setter Property="CornerRadius" Value="16" />
             <Setter Property="Padding" Value="13,7" />
             <Setter Property="BorderBrush" Value="#242427" />
@@ -84,19 +95,31 @@
         </Style>
 
         <Style Selector="Button.pill">
-            <Setter Property="Background" Value="#1C1C1E" />
+            <Setter Property="Background" Value="{DynamicResource ButtonBackground}" />
             <Setter Property="Foreground" Value="#FFFFFF" />
             <Setter Property="CornerRadius" Value="22" />
             <Setter Property="Padding" Value="24,11" />
             <Setter Property="MinHeight" Value="44" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="BorderBrush" Value="#2C2C2E" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ButtonBackground}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
+        <Style Selector="Button.pill /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ButtonBackground}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ButtonBackground}" />
+        </Style>
         <Style Selector="Button.pill:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#2C2C2E" />
+            <Setter Property="Background" Value="{DynamicResource ButtonBackgroundPointerOver}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ButtonBackgroundPointerOver}" />
+        </Style>
+        <Style Selector="Button.pill:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ButtonBackgroundPressed}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ButtonBackgroundPressed}" />
         </Style>
         <Style Selector="Button.accent">
             <Setter Property="Background" Value="#007AFF" />
@@ -105,14 +128,17 @@
         </Style>
         <Style Selector="Button.accent /template/ ContentPresenter">
             <Setter Property="Background" Value="#007AFF" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
             <Setter Property="BorderBrush" Value="#007AFF" />
         </Style>
         <Style Selector="Button.accent:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="#0062CC" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
             <Setter Property="BorderBrush" Value="#0062CC" />
         </Style>
         <Style Selector="Button.accent:pressed /template/ ContentPresenter">
             <Setter Property="Background" Value="#004A99" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
             <Setter Property="BorderBrush" Value="#004A99" />
         </Style>
         <Style Selector="Button.back">
@@ -148,7 +174,7 @@
             <Setter Property="Foreground" Value="#FFFFFF" />
         </Style>
         <Style Selector="Button.icon">
-            <Setter Property="Background" Value="#1C1C1E" />
+            <Setter Property="Background" Value="{DynamicResource ChipBackground}" />
             <Setter Property="Foreground" Value="#FFFFFF" />
             <Setter Property="Width" Value="38" />
             <Setter Property="Height" Value="38" />
@@ -162,6 +188,41 @@
         </Style>
         <Style Selector="Button.icon:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="#2C2C2E" />
+        </Style>
+
+        <Style Selector="Button.turnon">
+            <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+        <Style Selector="Button.turnon /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TurnOnBackground}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="{DynamicResource TurnOnBackground}" />
+        </Style>
+        <Style Selector="Button.turnon:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TurnOnBackgroundPointerOver}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="{DynamicResource TurnOnBackgroundPointerOver}" />
+        </Style>
+        <Style Selector="Button.turnon:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TurnOnBackgroundPressed}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="{DynamicResource TurnOnBackgroundPressed}" />
+        </Style>
+
+        <Style Selector="Button.standby /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource StandbyBackground}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="{DynamicResource StandbyBackground}" />
+        </Style>
+        <Style Selector="Button.standby:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource StandbyBackgroundPointerOver}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="{DynamicResource StandbyBackgroundPointerOver}" />
+        </Style>
+        <Style Selector="Button.standby:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource StandbyBackgroundPressed}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="{DynamicResource StandbyBackgroundPressed}" />
         </Style>
 
         <Style Selector="TextBlock.caption">
@@ -243,7 +304,14 @@
                         ToolTip.Tip="Settings" VerticalAlignment="Center"
                         IsVisible="{Binding HasHostedView}">
                     <Path Width="19" Height="19" Stretch="Uniform" Fill="#FFFFFF"
-                          Data="F0 M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94zM12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
+                          RenderTransform="{Binding SettingsIconTransform}"
+                          Data="F0 M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94zM12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z">
+                        <Path.Transitions>
+                            <animations:Transitions>
+                                <animations:TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.24" />
+                            </animations:Transitions>
+                        </Path.Transitions>
+                    </Path>
                 </Button>
             </StackPanel>
         </Grid>
@@ -351,13 +419,32 @@
                 </Button>
 
                 <Border Grid.RowSpan="2" Classes="card" IsVisible="{Binding IsStatusUnavailable}">
-                    <StackPanel Spacing="8" VerticalAlignment="Center">
+                    <StackPanel Spacing="10" VerticalAlignment="Center">
+                        <gif:GifImage x:Name="OfflineSticker" Width="160" Height="160" Stretch="Uniform" StretchDirection="Both"
+                                      HorizontalAlignment="Left"
+                                      RenderOptions.BitmapInterpolationMode="HighQuality" />
                         <TextBlock Classes="caption" Text="CONNECTION" />
                         <TextBlock Classes="h1" Text="{Binding OfflineTitle}" />
                         <TextBlock Classes="muted" TextWrapping="Wrap"
                                    Text="No data from the backend. Check that the Raspberry Pi is powered on and reachable at the configured URL, then reconnect." />
-                        <Button Classes="pill accent" Content="Reconnect"
-                                HorizontalAlignment="Left" Command="{Binding ConnectCommand}" />
+                        <TextBlock Classes="muted" IsVisible="{Binding !IsEditingServerUrl}"
+                                   Text="{Binding ServerUrl, StringFormat='Current URL: {0}'}" />
+                        <TextBox IsVisible="{Binding IsEditingServerUrl}" Text="{Binding ServerUrl}"
+                                 PlaceholderText="http://192.168.0.75:8086" />
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button Classes="pill accent" Content="Reconnect" HorizontalAlignment="Left"
+                                    IsVisible="{Binding !IsEditingServerUrl}"
+                                    Command="{Binding ConnectCommand}" />
+                            <Button Classes="pill" Content="Change URL" HorizontalAlignment="Left"
+                                    IsVisible="{Binding !IsEditingServerUrl}"
+                                    Command="{Binding ToggleServerUrlEditorCommand}" />
+                            <Button Classes="pill accent" Content="Connect" HorizontalAlignment="Left"
+                                    IsVisible="{Binding IsEditingServerUrl}"
+                                    Command="{Binding ConnectCommand}" />
+                            <Button Classes="pill" Content="Cancel" HorizontalAlignment="Left"
+                                    IsVisible="{Binding IsEditingServerUrl}"
+                                    Command="{Binding ToggleServerUrlEditorCommand}" />
+                        </StackPanel>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -448,8 +535,12 @@
                                 <animations:CrossFade Duration="0:0:0.18" />
                             </TransitioningContentControl.PageTransition>
                         </TransitioningContentControl>
-                        <Button Classes="pill" HorizontalAlignment="Stretch"
-                                Content="{Binding PowerButtonText}" Command="{Binding TogglePowerCommand}" />
+                        <Button Classes="pill standby" HorizontalAlignment="Stretch"
+                                Content="{Binding PowerButtonText}" Command="{Binding TogglePowerCommand}"
+                                IsVisible="{Binding !Standby}" />
+                        <Button Classes="pill turnon" HorizontalAlignment="Stretch"
+                                Content="{Binding PowerButtonText}" Command="{Binding TogglePowerCommand}"
+                                IsVisible="{Binding Standby}" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Row="1" Classes="card">
