@@ -259,10 +259,5 @@ Effekte: `3d`, `2.1`, `4.1`, `none`. Kanäle: `main`, `rear`, `center`, `sub`.
   beim sauberen Shutdown.
 
 ## Nächste Schritte
-- größere Volume slider wie bei Apple
 
-1. Backend gegen echte Hardware verifizieren (Volumen, Input, Effekt, Temp).
-2. Fehlerbehandlung/Reconnect und optional MQTT (Home Assistant) ergänzen.
-3. Avalonia-Desktop-App gegen diese API bauen (Phase 2).
-4. Avalonia WebAssembly per `scripts/deploy-web.ps1` auf dem Pi ausliefern (Phase 3).
-5. Zugriff absichern (Auth/HTTPS) und Deploy auf SSH-Key umstellen.
+1. Zugriff absichern (Auth/HTTPS) und Deploy auf SSH-Key umstellen.
