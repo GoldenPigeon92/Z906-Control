@@ -4,6 +4,7 @@
              xmlns:media="using:Avalonia.Media"
              xmlns:animations="using:Avalonia.Animation"
              xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
+             xmlns:controls="using:Z906.Shared.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="960" d:DesignHeight="720"
@@ -58,6 +59,7 @@
         <media:SolidColorBrush x:Key="StandbyBackground" Color="#FF3B30" />
         <media:SolidColorBrush x:Key="StandbyBackgroundPointerOver" Color="#FF5F56" />
         <media:SolidColorBrush x:Key="StandbyBackgroundPressed" Color="#D70015" />
+
     </UserControl.Resources>
 
     <UserControl.Styles>
@@ -511,15 +513,17 @@
                 <Border Grid.Row="0" Classes="card">
                     <StackPanel Spacing="10">
                         <TextBlock Classes="caption" Text="INPUT" />
-                        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding AvailableInputs}"
-                                  SelectedItem="{Binding SelectedInput, Mode=TwoWay}" />
+                        <controls:PillSelect HorizontalAlignment="Stretch"
+                                             Items="{Binding AvailableInputs}"
+                                             SelectedItem="{Binding SelectedInput, Mode=TwoWay}" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Row="1" Classes="card">
                     <StackPanel Spacing="10">
                         <TextBlock Classes="caption" Text="SOUND MODE" />
-                        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding AvailableEffects}"
-                                  SelectedItem="{Binding SelectedEffect, Mode=TwoWay}" />
+                        <controls:PillSelect HorizontalAlignment="Stretch"
+                                             Items="{Binding AvailableEffects}"
+                                             SelectedItem="{Binding SelectedEffect, Mode=TwoWay}" />
                         <TextBlock Classes="muted" Text="{Binding SelectedEffectLabel, StringFormat='Active: {0}'}" />
                     </StackPanel>
                 </Border>

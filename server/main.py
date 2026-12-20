@@ -8,10 +8,12 @@ else with an in-memory simulator.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import os
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
+from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -26,6 +28,7 @@ from .schemas import (
     InputRequest,
     MuteRequest,
     PowerRequest,
+    ServerUrlRequest,
     VolumeRequest,
 )
 
@@ -37,8 +40,37 @@ log = logging.getLogger("z906.server")
 
 POLL_INTERVAL = float(os.getenv("Z906_POLL", "1.0"))
 UI_DIR = Path(os.getenv("Z906_UI_DIR", "/home/kevinknickfisch/z906-control/ui"))
+CONFIG_FILE = Path(os.getenv("Z906_CONFIG_FILE", Path(__file__).resolve().parent.parent / "config.json"))
 VERSION_FILE = Path(__file__).resolve().parent.parent / "VERSION"
 APP_VERSION = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.is_file() else "0.0.0"
+
+
+def _normalize_server_url(value: str) -> str:
+    url = (value or "").strip()
+    if not url:
+        raise HTTPException(status_code=400, detail="server_url must not be empty")
+    if "://" not in url:
+        url = "http://" + url
+    parsed = urlparse(url)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        raise HTTPException(status_code=400, detail="invalid server_url")
+    return f"{parsed.scheme}://{parsed.netloc}".rstrip("/")
+
+
+def _read_server_url() -> str:
+    try:
+        data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+        value = data.get("server_url", "")
+        return _normalize_server_url(value) if value else ""
+    except (OSError, ValueError, TypeError, AttributeError):
+        return ""
+
+
+def _write_server_url(value: str) -> str:
+    url = _normalize_server_url(value)
+    CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
+    CONFIG_FILE.write_text(json.dumps({"server_url": url}, indent=2) + "\n", encoding="utf-8")
+    return url
 
 
 def _build_client():
@@ -156,6 +188,16 @@ def health() -> dict:
 @app.get("/api/version", tags=["meta"])
 def version() -> dict:
     return {"name": "Z906 Control", "version": APP_VERSION}
+
+
+@app.get("/api/settings", tags=["meta"])
+def get_settings() -> dict:
+    return {"server_url": _read_server_url()}
+
+
+@app.post("/api/settings", tags=["meta"])
+def set_settings(body: ServerUrlRequest) -> dict:
+    return {"server_url": _write_server_url(body.server_url)}
 
 
 @app.get("/api/status", tags=["status"])

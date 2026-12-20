@@ -19,9 +19,13 @@ public partial class MainViewModel : SharedMainViewModel
     private bool _startupPowerChecked;
     private int _shutdownState;
 
-    public MainViewModel()
+    public MainViewModel() : this(AppSettings.Load())
     {
-        _settings = AppSettings.Load();
+    }
+
+    private MainViewModel(AppSettings settings) : base(settings)
+    {
+        _settings = settings;
 
         _suppressAutostart = true;
         AutostartEnabled = AutoStart.IsEnabled();

@@ -31,3 +31,7 @@ class VolumeRequest(BaseModel):
         if (self.level is None) == (self.delta is None):
             raise ValueError("provide exactly one of 'level' or 'delta'")
         return self
+
+
+class ServerUrlRequest(BaseModel):
+    server_url: str = Field(examples=["http://192.168.0.16:8086"])

@@ -69,12 +69,18 @@ public partial class MainViewModel : ObservableObject
 
     private readonly Dictionary<string, CancellationTokenSource> _volumeDebounce = new();
     private readonly Dictionary<string, PendingVolume> _pendingVolumes = new();
+    private readonly IServerUrlStore? _serverUrlStore;
     private Z906ApiClient? _api;
     private StatusWebSocketClient? _live;
     private CancellationTokenSource? _lifetime;
     private bool _applyingStatus;
     private bool _started;
     private bool _suppressSelection;
+
+    public MainViewModel(IServerUrlStore? serverUrlStore = null)
+    {
+        _serverUrlStore = serverUrlStore;
+    }
 
     public string[] AvailableInputs { get; } = InputOptions.Select(o => o.Label).ToArray();
 
@@ -207,7 +213,25 @@ public partial class MainViewModel : ObservableObject
             return;
 
         _started = true;
-        _ = ConnectAsync();
+        _ = StartAsync();
+    }
+
+    private async Task StartAsync()
+    {
+        if (_serverUrlStore is not null)
+        {
+            try
+            {
+                var saved = await _serverUrlStore.LoadAsync();
+                if (!string.IsNullOrWhiteSpace(saved))
+                    ServerUrl = Z906ApiClient.Normalize(saved);
+            }
+            catch
+            {
+            }
+        }
+
+        await ConnectAsync();
     }
 
     [RelayCommand]
@@ -248,6 +272,17 @@ public partial class MainViewModel : ObservableObject
             var api = new Z906ApiClient(ServerUrl);
             _api = api;
             ServerUrl = api.BaseUrl;
+
+            if (_serverUrlStore is not null)
+            {
+                try
+                {
+                    await _serverUrlStore.SaveAsync(ServerUrl);
+                }
+                catch
+                {
+                }
+            }
 
             var live = new StatusWebSocketClient(api);
             _live = live;

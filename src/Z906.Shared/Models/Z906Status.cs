@@ -66,6 +66,16 @@ public sealed class VolumeRequest
     public int Level { get; set; }
 }
 
+public sealed class ServerUrlRequest
+{
+    public string ServerUrl { get; set; } = "";
+}
+
+public sealed class ServerUrlResponse
+{
+    public string ServerUrl { get; set; } = "";
+}
+
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower,
     PropertyNameCaseInsensitive = true)]
@@ -78,4 +88,6 @@ public sealed class VolumeRequest
 [JsonSerializable(typeof(InputRequest))]
 [JsonSerializable(typeof(EffectRequest))]
 [JsonSerializable(typeof(VolumeRequest))]
+[JsonSerializable(typeof(ServerUrlRequest))]
+[JsonSerializable(typeof(ServerUrlResponse))]
 public partial class Z906JsonContext : JsonSerializerContext;

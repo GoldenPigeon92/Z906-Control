@@ -9,6 +9,7 @@
 - Das Zahnrad dreht sich beim Öffnen der Settings und beim Verlassen zurück.
 - Der Power-Button ist rot (`#FF3B30`), solange „Standby“ möglich ist, und grün (`#30D158`), wenn „Turn On“ möglich ist.
 - Der Offline-Screen zeigt die aktuelle URL, bietet „Change URL“ zum direkten Ändern und Verbinden und ein kleines Loop-GIF.
+- Die geänderte Server-URL wird beim Verbinden persistent gespeichert und beim Start wieder geladen (Web auf dem Pi, Desktop lokal).
 
 ## 1.0.1
 

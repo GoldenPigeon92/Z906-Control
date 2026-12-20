@@ -65,6 +65,21 @@ public sealed class Z906ApiClient : IDisposable
         => await _http.GetFromJsonAsync("/api/version", Z906JsonContext.Default.VersionResponse, ct)
            ?? throw new InvalidOperationException("Leere Versions-Antwort");
 
+    public async Task<string?> GetServerUrlAsync(CancellationToken ct = default)
+    {
+        var config = await _http.GetFromJsonAsync("/api/settings", Z906JsonContext.Default.ServerUrlResponse, ct);
+        return config?.ServerUrl;
+    }
+
+    public async Task SaveServerUrlAsync(string serverUrl, CancellationToken ct = default)
+    {
+        var body = new ServerUrlRequest { ServerUrl = Normalize(serverUrl) };
+        var json = JsonSerializer.Serialize(body, Z906JsonContext.Default.ServerUrlRequest);
+        using var content = new StringContent(json, Encoding.UTF8, "application/json");
+        using var response = await _http.PostAsync("/api/settings", content, ct);
+        response.EnsureSuccessStatusCode();
+    }
+
     public Task<Z906Status> SetPowerAsync(bool on, CancellationToken ct = default)
         => PostAsync("/api/power", new PowerRequest { On = on }, Z906JsonContext.Default.PowerRequest, ct);
 

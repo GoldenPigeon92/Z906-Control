@@ -1,6 +1,9 @@
 using System;
 using System.IO;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Z906.Shared.Services;
 
 namespace Z906.Desktop.Services;
 
@@ -8,8 +11,10 @@ namespace Z906.Desktop.Services;
 /// Persistente App-Einstellungen unter
 /// <c>%LOCALAPPDATA%\Z906 Control\settings.json</c>.
 /// </summary>
-internal sealed class AppSettings
+internal sealed class AppSettings : IServerUrlStore
 {
+    public string ServerUrl { get; set; } = "http://192.168.0.75:8086";
+
     public bool AutoPower { get; set; }
 
     public bool ProfileEnabled { get; set; }
@@ -41,6 +46,16 @@ internal sealed class AppSettings
         }
 
         return new AppSettings();
+    }
+
+    public Task<string?> LoadAsync(CancellationToken ct = default)
+        => Task.FromResult<string?>(ServerUrl);
+
+    public Task SaveAsync(string serverUrl, CancellationToken ct = default)
+    {
+        ServerUrl = serverUrl;
+        Save();
+        return Task.CompletedTask;
     }
 
     public void Save()

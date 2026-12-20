@@ -1,0 +1,116 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             x:Class="Z906.Shared.Controls.PillSelect"
+             x:Name="Root">
+    <UserControl.Styles>
+        <Style Selector="ListBox.options">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="4,0,4,6" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        </Style>
+        <Style Selector="ListBox.options ListBoxItem">
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Margin" Value="2" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBox.options ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="16" />
+        </Style>
+        <Style Selector="ListBox.options ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#2A2A2D" />
+        </Style>
+        <Style Selector="ListBox.options ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#3A3A3E" />
+        </Style>
+        <Style Selector="ListBox.options ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#444448" />
+        </Style>
+        <Style Selector="ListBox.options ListBoxItem:focus /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#2A2A2D" />
+        </Style>
+        <Style Selector="ListBox.options ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#3A3A3E" />
+        </Style>
+        <Style Selector="Path.chevron">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid MinHeight="44">
+        <Border x:Name="HeaderBorder" MinHeight="44" Background="#CC1C1C1E"
+                BorderBrush="#3A3A3C" BorderThickness="1" CornerRadius="22"
+                Padding="16,10" PointerPressed="OnHeaderPressed"
+                Opacity="{Binding HeaderOpacity, ElementName=Root}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding SelectedItem, ElementName=Root}"
+                           Foreground="White" FontSize="14"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+                <Path Grid.Column="1" Classes="chevron" Width="12" Height="8" Stretch="Uniform"
+                      Fill="#CFCFD3" VerticalAlignment="Center" Margin="12,0,0,0"
+                      Data="M 0 0 L 6 6 L 12 0"
+                      RenderTransformOrigin="50%,50%"
+                      RenderTransform="{Binding ChevronTransform, ElementName=Root}" />
+            </Grid>
+        </Border>
+
+        <Popup x:Name="OptionsPopup"
+               Placement="Custom"
+               IsLightDismissEnabled="True"
+               OverlayDismissEventPassThrough="False">
+            <Border x:Name="PopupBorder"
+                    MinWidth="{Binding Bounds.Width, ElementName=HeaderBorder}"
+                    Background="#D91A1A1D"
+                    BorderBrush="#5A5A5E"
+                    BorderThickness="1"
+                    CornerRadius="22"
+                    BoxShadow="0 12 30 0 #70000000"
+                    ClipToBounds="True"
+                    RenderTransformOrigin="50%,0%">
+                <Border.RenderTransform>
+                    <ScaleTransform ScaleX="1" ScaleY="0.2" />
+                </Border.RenderTransform>
+                <StackPanel>
+                    <Border MinHeight="44" Padding="16,10" Background="Transparent"
+                            PointerPressed="OnHeaderPressed">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding SelectedItem, ElementName=Root}"
+                                       Foreground="White" FontSize="14"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                            <Path Grid.Column="1" Width="12" Height="8" Stretch="Uniform"
+                                  Fill="#CFCFD3" VerticalAlignment="Center" Margin="12,0,0,0"
+                                  Data="M 0 0 L 6 6 L 12 0"
+                                  RenderTransformOrigin="50%,50%">
+                                <Path.RenderTransform>
+                                    <RotateTransform Angle="180" />
+                                </Path.RenderTransform>
+                            </Path>
+                        </Grid>
+                    </Border>
+
+                    <Border Height="1" Background="#3A3A3E" Margin="12,0" />
+
+                    <ListBox x:Name="OptionsList"
+                             Classes="options"
+                             ItemsSource="{Binding Items, ElementName=Root}"
+                             SelectedItem="{Binding SelectedItem, ElementName=Root, Mode=TwoWay}"
+                             SelectionChanged="OnSelectionChanged"
+                             MaxHeight="260" />
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>
