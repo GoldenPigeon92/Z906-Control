@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Z906.Desktop.ViewModels"
              xmlns:controls="using:Z906.Shared.Controls"
+             xmlns:views="using:Z906.Shared.Views"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="760" d:DesignHeight="600"
@@ -193,31 +194,6 @@
             </ScrollViewer>
         </Grid>
 
-        <Border IsVisible="{Binding IsAbout}" Classes="card" VerticalAlignment="Top">
-            <StackPanel Spacing="18">
-                <StackPanel Spacing="2">
-                    <TextBlock Classes="caption" Text="ABOUT" />
-                    <TextBlock Classes="h1" Text="Z906 Control" />
-                    <TextBlock Classes="muted" Text="{Binding AppVersion, StringFormat='Version {0}'}" />
-                </StackPanel>
-
-                <TextBlock Classes="value" TextWrapping="Wrap" Text="{Binding AppDescription}" />
-
-                <Border Background="#141416" CornerRadius="16" Padding="16">
-                    <StackPanel Spacing="6">
-                        <TextBlock Classes="caption" Text="TECHNOLOGY" />
-                        <TextBlock Classes="muted" TextWrapping="Wrap"
-                                   Text="Avalonia desktop app · Python/FastAPI backend on Raspberry Pi · live status via WebSocket · Logitech Z906 protocol over RS-232 (57600 8O1)." />
-                    </StackPanel>
-                </Border>
-                <Border Background="#141416" CornerRadius="16" Padding="16">
-                    <StackPanel Spacing="6">
-                        <TextBlock Classes="caption" Text="CREDITS" />
-                        <TextBlock Classes="muted" TextWrapping="Wrap"
-                                   Text="Motion Graphics by https://giphy.com/fdatagmbh · Developed by https://github.com/GoldenPigeon92 · Thanks to https://github.com/Ficik/z906-controller" />
-                    </StackPanel>
-                </Border>
-            </StackPanel>
-        </Border>
+        <views:AboutView IsVisible="{Binding IsAbout}" />
     </Grid>
 </UserControl>

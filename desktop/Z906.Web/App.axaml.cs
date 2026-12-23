@@ -20,6 +20,7 @@ public partial class App : Application
     {
         var store = string.IsNullOrWhiteSpace(BrowserUrl) ? null : new WebServerUrlStore(BrowserUrl);
         var viewModel = new MainViewModel(store);
+        viewModel.HostedView = new AboutView { DataContext = viewModel };
         var view = new MainView
         {
             DataContext = viewModel,

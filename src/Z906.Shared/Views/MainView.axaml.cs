@@ -31,6 +31,13 @@ public partial class MainView : UserControl
         DataContextChanged += OnDataContextChanged;
     }
 
+    private void OnRootSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        var compact = e.NewSize.Width < 520;
+        RootGrid.Classes.Set("compact", compact);
+        RootGrid.Margin = compact ? new Thickness(12) : new Thickness(24);
+    }
+
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
         if (_viewModel is not null)

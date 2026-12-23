@@ -1,5 +1,4 @@
 using System;
-using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -57,13 +56,6 @@ public partial class MainViewModel : SharedMainViewModel
     }
 
     public string[] AvailableLayouts { get; } = { "Remote", "Dashboard" };
-
-    public string AppVersion { get; } = ReadVersion();
-
-    public string AppDescription { get; } =
-        "Network remote for the Logitech Z906: per-channel volume, inputs, " +
-        "sound modes and on/standby – controlled via a Raspberry Pi with live " +
-        "feedback over WebSocket.";
 
     [ObservableProperty] public partial string DefaultLayout { get; set; } = "Remote";
 
@@ -327,15 +319,4 @@ public partial class MainViewModel : SharedMainViewModel
         _settings.Save();
     }
 
-    private static string ReadVersion()
-    {
-        var asm = typeof(MainViewModel).Assembly;
-        var info = asm.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-        if (!string.IsNullOrEmpty(info))
-        {
-            var plus = info.IndexOf('+');
-            return plus >= 0 ? info[..plus] : info;
-        }
-        return asm.GetName().Version?.ToString(3) ?? "1.2.0";
-    }
 }
