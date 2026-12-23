@@ -5,6 +5,7 @@
              xmlns:animations="using:Avalonia.Animation"
              xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
              xmlns:controls="using:Z906.Shared.Controls"
+             xmlns:primitives="using:Avalonia.Controls.Primitives"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="960" d:DesignHeight="720"
@@ -192,6 +193,155 @@
             <Setter Property="Background" Value="#2C2C2E" />
         </Style>
 
+        <Style Selector="Button.switchpill">
+            <Setter Property="Background" Value="{DynamicResource ChipBackground}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="CornerRadius" Value="19" />
+            <Setter Property="Padding" Value="16,7" />
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="BorderBrush" Value="#2C2C2E" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.switchpill /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ChipBackground}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#2C2C2E" />
+        </Style>
+        <Style Selector="Button.switchpill:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2C2C2E" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#3A3A3E" />
+        </Style>
+        <Style Selector="Button.switchpill:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3A3A3E" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+        <Style Selector="Border.titlepill">
+            <Setter Property="Background" Value="{DynamicResource ChipBackground}" />
+            <Setter Property="BorderBrush" Value="#2C2C2E" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="Padding" Value="22,8" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.powerbutton">
+            <Setter Property="Background" Value="{DynamicResource ChipBackground}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="BorderBrush" Value="#2C2C2E" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.powerbutton /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ChipBackground}" />
+            <Setter Property="BorderBrush" Value="#2C2C2E" />
+        </Style>
+        <Style Selector="Button.powerbutton:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2C2C2E" />
+        </Style>
+        <Style Selector="Button.powerbutton:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3A3A3E" />
+        </Style>
+        <Style Selector="Border.remoteColumn">
+            <Setter Property="Background" Value="{DynamicResource CardBackground}" />
+            <Setter Property="BorderBrush" Value="#2C2C2E" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="70" />
+            <Setter Property="Width" Value="140" />
+            <Setter Property="Height" Value="290" />
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.16" />
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.16" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.remoteColumn:pointerover">
+            <Setter Property="Background" Value="#1C1C1E" />
+            <Setter Property="BorderBrush" Value="#3A3A3E" />
+        </Style>
+        <Style Selector="Button.remotePad">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.remotePad /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+        <Style Selector="Button.remotePad:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+        <Style Selector="Button.remotePad:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+        <Style Selector="Button.remote">
+            <Setter Property="Background" Value="#2C2C2E" />
+            <Setter Property="Foreground" Value="#E5E5EA" />
+            <Setter Property="CornerRadius" Value="18" />
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="6,8" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="BorderBrush" Value="#3A3A3C" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.remote /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2C2C2E" />
+            <Setter Property="Foreground" Value="#E5E5EA" />
+            <Setter Property="BorderBrush" Value="#3A3A3C" />
+            <Setter Property="CornerRadius" Value="18" />
+        </Style>
+        <Style Selector="Button.remote:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3A3A3C" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#48484A" />
+        </Style>
+        <Style Selector="Button.remote:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#48484A" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#545456" />
+        </Style>
+        <Style Selector="Button.remote.active /template/ ContentPresenter">
+            <Setter Property="Background" Value="#007AFF" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#007AFF" />
+        </Style>
+        <Style Selector="Button.remote.active:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#0062CC" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#0062CC" />
+        </Style>
+        <Style Selector="Button.remote.active:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#004A99" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#004A99" />
+        </Style>
+
         <Style Selector="Button.turnon">
             <Setter Property="Foreground" Value="#FFFFFF" />
         </Style>
@@ -277,23 +427,32 @@
 
     <Grid Margin="24" RowDefinitions="Auto,*" RowSpacing="18" Background="{DynamicResource RootBackground}">
 
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,*" VerticalAlignment="Center">
             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                 <Button Classes="back" Content="‹" Command="{Binding GoHomeCommand}"
                         IsVisible="{Binding !IsHome}" />
-                <StackPanel Spacing="0">
-                    <Button Classes="link" Command="{Binding NavigateCommand}" CommandParameter="About"
-                            ToolTip.Tip="About Z906 Control" IsVisible="{Binding HasHostedView}">
-                        <TextBlock Classes="caption" Text="Z906 CONTROL" />
-                    </Button>
-                    <TextBlock Classes="title" Text="Z906 Control"
-                               IsVisible="{Binding !HasHostedView}" />
-                    <TextBlock Classes="title" Text="{Binding SectionTitle}"
-                               IsVisible="{Binding HasHostedView}" />
-                </StackPanel>
+                <Border Classes="titlepill">
+                    <StackPanel Spacing="0" VerticalAlignment="Center">
+                        <Button Classes="link" Command="{Binding NavigateCommand}" CommandParameter="About"
+                                ToolTip.Tip="About Z906 Control" IsVisible="{Binding HasHostedView}">
+                            <TextBlock Classes="caption" Text="Z906 CONTROL" />
+                        </Button>
+                        <TextBlock Classes="title" Text="Z906 Control"
+                                   IsVisible="{Binding !HasHostedView}" />
+                        <TextBlock Classes="title" Text="{Binding SectionTitle}"
+                                   IsVisible="{Binding HasHostedView}" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <Button Grid.Column="1" Classes="switchpill" Content="{Binding NextLayoutLabel}"
+                    Command="{Binding ToggleLayoutCommand}"
+                    ToolTip.Tip="Switch overview"
+                    IsVisible="{Binding IsHome}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center"
+                        HorizontalAlignment="Right">
                 <Border Classes="chip" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Ellipse Width="7" Height="7" Fill="{Binding ConnectionBrush}" VerticalAlignment="Center" />
@@ -321,8 +480,61 @@
         <Grid Grid.Row="1" x:Name="PageHost" ClipToBounds="True">
 
             <Grid IsVisible="{Binding IsHome}" RowDefinitions="*,Auto" RowSpacing="12">
+                <Grid IsVisible="{Binding IsRemoteConnected}" RowDefinitions="Auto,Auto,Auto" RowSpacing="16"
+                      Width="320" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Button Grid.Row="0" Classes="powerbutton" HorizontalAlignment="Left"
+                            Command="{Binding TogglePowerCommand}" ToolTip.Tip="{Binding PowerButtonText}">
+                        <Path Width="20" Height="20" Stretch="Uniform" Stroke="#FFFFFF" StrokeThickness="2"
+                              StrokeLineCap="Round"
+                              Data="M 12 2 L 12 11 M 18.36 6.64 A 8 8 0 1 1 5.64 6.64" />
+                    </Button>
+
+                    <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="16" HorizontalAlignment="Center">
+                        <Border x:Name="VolumePill" Grid.Column="0" Classes="remoteColumn">
+                            <Grid RowDefinitions="*,Auto,*">
+                                <Button x:Name="VolumeUpPad" Grid.Row="0" Classes="remotePad" Content="+"
+                                        Tag="VolumeUp" Command="{Binding VolumeUpCommand}" />
+                                <StackPanel Grid.Row="1" Spacing="2" HorizontalAlignment="Center">
+                                    <TextBlock Classes="h2" Text="{Binding MainLevel, StringFormat='{}{0:0}'}"
+                                               HorizontalAlignment="Center" />
+                                    <TextBlock Classes="caption" Text="VOLUME" HorizontalAlignment="Center" />
+                                </StackPanel>
+                                <Button x:Name="VolumeDownPad" Grid.Row="2" Classes="remotePad" Content="−"
+                                        Tag="VolumeDown" Command="{Binding VolumeDownCommand}" />
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="InputPill" Grid.Column="1" Classes="remoteColumn">
+                            <Grid RowDefinitions="*,Auto,*">
+                                <Button x:Name="InputUpPad" Grid.Row="0" Classes="remotePad" Content="↑"
+                                        Tag="InputUp" Command="{Binding NextInputCommand}" />
+                                <StackPanel Grid.Row="1" Spacing="4" HorizontalAlignment="Center" MaxWidth="128">
+                                    <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="#FFFFFF"
+                                               Text="{Binding CurrentInputLabel}"
+                                               HorizontalAlignment="Center" TextAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Classes="caption" Text="INPUT" HorizontalAlignment="Center" />
+                                </StackPanel>
+                                <Button x:Name="InputDownPad" Grid.Row="2" Classes="remotePad" Content="↓"
+                                        Tag="InputDown" Command="{Binding PreviousInputCommand}" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <primitives:UniformGrid Grid.Row="2" Columns="4" ColumnSpacing="8">
+                        <Button Classes="remote" Classes.active="{Binding IsEffectNone}"
+                                Content="Direct" Command="{Binding SelectEffectCommand}" CommandParameter="none" />
+                        <Button Classes="remote" Classes.active="{Binding IsEffect21}"
+                                Content="2.1" Command="{Binding SelectEffectCommand}" CommandParameter="2.1" />
+                        <Button Classes="remote" Classes.active="{Binding IsEffect41}"
+                                Content="4.1" Command="{Binding SelectEffectCommand}" CommandParameter="4.1" />
+                        <Button Classes="remote" Classes.active="{Binding IsEffect3D}"
+                                Content="3D" Command="{Binding SelectEffectCommand}" CommandParameter="3d" />
+                    </primitives:UniformGrid>
+                </Grid>
+
                 <Grid Grid.Row="0" RowDefinitions="*,*" ColumnDefinitions="*,*"
-                      RowSpacing="12" ColumnSpacing="12" IsVisible="{Binding HasStatus}">
+                      RowSpacing="12" ColumnSpacing="12" IsVisible="{Binding IsDashboardConnected}">
                     <Button Classes="tile" Grid.Row="0" Grid.Column="0"
                             Command="{Binding NavigateCommand}" CommandParameter="Master">
                         <Grid RowDefinitions="Auto,*,Auto">
@@ -396,7 +608,7 @@
                 </Grid>
 
                 <Button Classes="tile" Grid.Row="1" Height="140"
-                        IsVisible="{Binding HasStatus}"
+                        IsVisible="{Binding IsDashboardConnected}"
                         Command="{Binding NavigateCommand}" CommandParameter="Status">
                     <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
                         <StackPanel Grid.Column="0" Spacing="0">

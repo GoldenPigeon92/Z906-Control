@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Z906.Shared.Services;
+using Z906.Shared.ViewModels;
 
 namespace Z906.Desktop.Services;
 
@@ -14,6 +15,8 @@ namespace Z906.Desktop.Services;
 internal sealed class AppSettings : IServerUrlStore
 {
     public string ServerUrl { get; set; } = "http://192.168.0.75:8086";
+
+    public HomeLayout HomeLayout { get; set; } = HomeLayout.Remote;
 
     public bool AutoPower { get; set; }
 

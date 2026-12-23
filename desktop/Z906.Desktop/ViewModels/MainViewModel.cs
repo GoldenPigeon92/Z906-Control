@@ -16,6 +16,7 @@ public partial class MainViewModel : SharedMainViewModel
     private bool _suppressAutostart;
     private bool _suppressAutoPower;
     private bool _suppressProfile;
+    private bool _suppressLayout;
     private bool _startupPowerChecked;
     private int _shutdownState;
 
@@ -48,7 +49,14 @@ public partial class MainViewModel : SharedMainViewModel
         ProfileCenter = _settings.ProfileCenter;
         ProfileSub = _settings.ProfileSub;
         _suppressProfile = false;
+
+        _suppressLayout = true;
+        DefaultLayout = _settings.HomeLayout == HomeLayout.Dashboard ? "Dashboard" : "Remote";
+        CurrentLayout = _settings.HomeLayout;
+        _suppressLayout = false;
     }
+
+    public string[] AvailableLayouts { get; } = { "Remote", "Dashboard" };
 
     public string AppVersion { get; } = ReadVersion();
 
@@ -56,6 +64,8 @@ public partial class MainViewModel : SharedMainViewModel
         "Network remote for the Logitech Z906: per-channel volume, inputs, " +
         "sound modes and on/standby – controlled via a Raspberry Pi with live " +
         "feedback over WebSocket.";
+
+    [ObservableProperty] public partial string DefaultLayout { get; set; } = "Remote";
 
     [ObservableProperty] public partial bool AutostartEnabled { get; set; }
 
@@ -199,6 +209,33 @@ public partial class MainViewModel : SharedMainViewModel
         }
     }
 
+    partial void OnDefaultLayoutChanged(string value)
+    {
+        if (_suppressLayout)
+            return;
+
+        var layout = value == "Dashboard" ? HomeLayout.Dashboard : HomeLayout.Remote;
+        _settings.HomeLayout = layout;
+        _settings.Save();
+
+        _suppressLayout = true;
+        CurrentLayout = layout;
+        _suppressLayout = false;
+    }
+
+    protected override void OnLayoutChanged(HomeLayout layout)
+    {
+        if (_suppressLayout)
+            return;
+
+        _settings.HomeLayout = layout;
+        _settings.Save();
+
+        _suppressLayout = true;
+        DefaultLayout = layout == HomeLayout.Dashboard ? "Dashboard" : "Remote";
+        _suppressLayout = false;
+    }
+
     partial void OnAutostartEnabledChanged(bool value)
     {
         if (_suppressAutostart)
@@ -299,6 +336,6 @@ public partial class MainViewModel : SharedMainViewModel
             var plus = info.IndexOf('+');
             return plus >= 0 ? info[..plus] : info;
         }
-        return asm.GetName().Version?.ToString(3) ?? "1.1.0";
+        return asm.GetName().Version?.ToString(3) ?? "1.2.0";
     }
 }

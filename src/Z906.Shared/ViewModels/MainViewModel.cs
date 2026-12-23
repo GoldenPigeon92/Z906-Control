@@ -28,6 +28,12 @@ public enum AppSection
     About,
 }
 
+public enum HomeLayout
+{
+    Remote,
+    Dashboard,
+}
+
 public partial class MainViewModel : ObservableObject
 {
     private static readonly IBrush ConnectedBrush = new SolidColorBrush(Color.Parse("#3ECF8E"));
@@ -108,6 +114,15 @@ public partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(SettingsIconTransform))]
     public partial AppSection CurrentSection { get; set; } = AppSection.Home;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRemoteLayout))]
+    [NotifyPropertyChangedFor(nameof(IsDashboardLayout))]
+    [NotifyPropertyChangedFor(nameof(HomeLayoutLabel))]
+    [NotifyPropertyChangedFor(nameof(NextLayoutLabel))]
+    [NotifyPropertyChangedFor(nameof(IsRemoteConnected))]
+    [NotifyPropertyChangedFor(nameof(IsDashboardConnected))]
+    public partial HomeLayout CurrentLayout { get; set; } = HomeLayout.Remote;
+
     [ObservableProperty] public partial string ServerUrl { get; set; } = "http://192.168.0.75:8086";
 
     [ObservableProperty] public partial bool IsEditingServerUrl { get; set; }
@@ -117,6 +132,8 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsStatusUnavailable))]
     [NotifyPropertyChangedFor(nameof(ConnectionBrush))]
+    [NotifyPropertyChangedFor(nameof(IsRemoteConnected))]
+    [NotifyPropertyChangedFor(nameof(IsDashboardConnected))]
     public partial bool HasStatus { get; set; }
 
     [ObservableProperty]
@@ -158,6 +175,10 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedEffectLabel))]
+    [NotifyPropertyChangedFor(nameof(IsEffect3D))]
+    [NotifyPropertyChangedFor(nameof(IsEffect21))]
+    [NotifyPropertyChangedFor(nameof(IsEffect41))]
+    [NotifyPropertyChangedFor(nameof(IsEffectNone))]
     public partial string SelectedEffect { get; set; } = "Direct";
 
     [ObservableProperty] public partial string RawFrame { get; set; } = "";
@@ -184,6 +205,16 @@ public partial class MainViewModel : ObservableObject
     public bool IsSettings => CurrentSection == AppSection.Settings;
     public bool IsAbout => CurrentSection == AppSection.About;
     public bool IsHostedSection => CurrentSection is AppSection.Settings or AppSection.About;
+    public bool IsRemoteLayout => CurrentLayout == HomeLayout.Remote;
+    public bool IsDashboardLayout => CurrentLayout == HomeLayout.Dashboard;
+    public bool IsRemoteConnected => IsRemoteLayout && HasStatus;
+    public bool IsDashboardConnected => IsDashboardLayout && HasStatus;
+    public string HomeLayoutLabel => CurrentLayout == HomeLayout.Remote ? "Remote" : "Dashboard";
+    public string NextLayoutLabel => CurrentLayout == HomeLayout.Remote ? "Dashboard" : "Remote";
+    public bool IsEffect3D => SelectedEffect == "3D";
+    public bool IsEffect21 => SelectedEffect == "2.1";
+    public bool IsEffect41 => SelectedEffect == "4.1";
+    public bool IsEffectNone => SelectedEffect == "Direct";
 
     public ITransform SettingsIconTransform => IsSettings ? SettingsIconOpen : SettingsIconClosed;
 
@@ -243,6 +274,13 @@ public partial class MainViewModel : ObservableObject
 
     [RelayCommand]
     private void GoHome() => CurrentSection = AppSection.Home;
+
+    [RelayCommand]
+    private void ToggleLayout()
+    {
+        CurrentLayout = CurrentLayout == HomeLayout.Remote ? HomeLayout.Dashboard : HomeLayout.Remote;
+        OnLayoutChanged(CurrentLayout);
+    }
 
     [RelayCommand]
     private void ToggleServerUrlEditor() => IsEditingServerUrl = !IsEditingServerUrl;
@@ -371,6 +409,18 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private Task TogglePowerAsync() => SendAsync(api => api.SetPowerAsync(Standby));
 
+    [RelayCommand]
+    private Task VolumeUpAsync() => SetMainLevelAsync(MainLevel + 1);
+
+    [RelayCommand]
+    private Task VolumeDownAsync() => SetMainLevelAsync(MainLevel - 1);
+
+    [RelayCommand]
+    private Task NextInputAsync() => CycleInputAsync(1);
+
+    [RelayCommand]
+    private Task PreviousInputAsync() => CycleInputAsync(-1);
+
     private async Task SendAsync(Func<Z906ApiClient, Task<Z906Status>> action)
     {
         if (_api is null)
@@ -388,6 +438,42 @@ public partial class MainViewModel : ObservableObject
         {
             StatusMessage = "Error: " + ex.Message;
         }
+    }
+
+    private async Task SetMainLevelAsync(double level)
+    {
+        if (_api is null)
+        {
+            await ConnectAsync();
+            if (_api is null)
+                return;
+        }
+
+        var next = (int)Math.Clamp(Math.Round(level), 0, 43);
+        MainLevel = next;
+        try
+        {
+            ApplyStatus(await _api.SetVolumeAsync("main", next), updateSelections: false);
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = "Error: " + ex.Message;
+        }
+    }
+
+    private Task CycleInputAsync(int direction)
+    {
+        var current = InputLabelToValue.TryGetValue(SelectedInput, out var value)
+            ? value
+            : CurrentInputName;
+        var index = Array.FindIndex(InputOptions, option => option.Value == current);
+        if (index < 0)
+            index = 0;
+
+        var nextIndex = (index + direction + InputOptions.Length) % InputOptions.Length;
+        var next = InputOptions[nextIndex];
+        SelectedInput = next.Label;
+        return SendAsync(api => api.SetInputAsync(next.Value));
     }
 
     partial void OnMuteChanged(bool value)
@@ -594,6 +680,10 @@ public partial class MainViewModel : ObservableObject
         => EffectValueToLabel.TryGetValue(value, out label!);
 
     protected virtual void OnStatusApplied(Z906Status status)
+    {
+    }
+
+    protected virtual void OnLayoutChanged(HomeLayout layout)
     {
     }
 

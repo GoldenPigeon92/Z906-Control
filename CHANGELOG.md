@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- Neue einfache Fernbedienung als Standard-Übersicht mit Power-Button, zwei großen Lautstärke-/Input-Pills und den Sound-Modi Direct, 2.1, 4.1 und 3D.
+- Beim Drücken der Lautstärke-/Input-Pills zieht die jeweilige Pill animiert in Klickrichtung und schnappt zurück; der aktive Sound-Modus ist in Apple-Blau hervorgehoben.
+- Oben lässt sich per Pill zwischen „Remote“ und „Dashboard“ wechseln; die Standard-Übersicht ist in den Desktop-Settings einstellbar und wird gespeichert.
+- Der Titel oben links sitzt auf einer Pill; die großen Remote-Pills nutzen den leicht transparenten Card-Hintergrund und werden beim Hovern solide.
+
 ## 1.1.0
 
 - Desktop-Fenster nutzt `AcrylicBlur`; wenn Transparenz nicht verfügbar ist, bleibt der dunkle Fallback `#0B0B0D`.
