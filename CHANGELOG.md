@@ -8,6 +8,8 @@
 - Der Titel oben links sitzt auf einer Pill; die großen Remote-Pills nutzen den leicht transparenten Card-Hintergrund und werden beim Hovern solide.
 - Die Titel-Pill passt ihre Schriftgröße auf schmalen Bildschirmen dynamisch an und öffnet per Klick die About-Ansicht – jetzt auch im Web.
 - About ist in eine gemeinsame Ansicht für Desktop und Web ausgelagert (inkl. Versions- und Credits-Angaben).
+- Die Website nutzt jetzt das Desktop-App-Icon (`Z906.ico`) als Favicon und Apple-Touch-Icon.
+- Web-Start optimiert: `InvariantGlobalization` entfernt unnötige ICU-Daten, der Publish-Ordner wird vor dem Deploy bereinigt; die Inter-Schrift bleibt erhalten.
 
 ## 1.1.0
 
