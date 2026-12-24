@@ -245,12 +245,26 @@
         <Style Selector="Button.titlepill:pressed /template/ ContentPresenter">
             <Setter Property="Background" Value="#3A3A3E" />
         </Style>
-        <Style Selector="Grid.compact Button.titlepill">
-            <Setter Property="MinHeight" Value="38" />
-            <Setter Property="Padding" Value="12,6" />
+        <Style Selector="TextBlock.infoicon">
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="Grid.compact TextBlock.title">
-            <Setter Property="FontSize" Value="16" />
+        <Style Selector="Grid.compact Button.titlepill">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="19" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Grid.compact Button.titlepill Viewbox">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Grid.compact Button.titlepill TextBlock.infoicon">
+            <Setter Property="IsVisible" Value="True" />
         </Style>
         <Style Selector="Grid.compact TextBlock.status">
             <Setter Property="IsVisible" Value="False" />
@@ -463,17 +477,20 @@
                         IsVisible="{Binding !IsHome}" />
                 <Button Classes="titlepill" Command="{Binding NavigateCommand}" CommandParameter="About"
                         ToolTip.Tip="About Z906 Control">
-                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly"
-                             HorizontalAlignment="Left" VerticalAlignment="Center">
-                        <StackPanel Spacing="0" VerticalAlignment="Center">
-                            <TextBlock Classes="caption" Text="Z906 CONTROL"
-                                       IsVisible="{Binding HasHostedSettings}" />
-                            <TextBlock Classes="title" Text="Z906 Control"
-                                       IsVisible="{Binding !HasHostedSettings}" />
-                            <TextBlock Classes="title" Text="{Binding SectionTitle}"
-                                       IsVisible="{Binding HasHostedSettings}" />
-                        </StackPanel>
-                    </Viewbox>
+                    <Panel>
+                        <Viewbox Stretch="Uniform" StretchDirection="DownOnly"
+                                 HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <StackPanel Spacing="0" VerticalAlignment="Center">
+                                <TextBlock Classes="caption" Text="Z906 CONTROL"
+                                           IsVisible="{Binding HasHostedSettings}" />
+                                <TextBlock Classes="title" Text="Z906 Control"
+                                           IsVisible="{Binding !HasHostedSettings}" />
+                                <TextBlock Classes="title" Text="{Binding SectionTitle}"
+                                           IsVisible="{Binding HasHostedSettings}" />
+                            </StackPanel>
+                        </Viewbox>
+                        <TextBlock Classes="infoicon" Text="i" />
+                    </Panel>
                 </Button>
             </StackPanel>
 
