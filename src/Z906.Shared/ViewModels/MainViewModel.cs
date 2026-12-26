@@ -77,8 +77,7 @@ public partial class MainViewModel : ObservableObject
     private readonly Dictionary<string, CancellationTokenSource> _volumeDebounce = new();
     private readonly Dictionary<string, PendingVolume> _pendingVolumes = new();
     private readonly IServerUrlStore? _serverUrlStore;
-    private Z906ApiClient? _api;
-    private StatusWebSocketClient? _live;
+    private IZ906Backend? _backend;
     private CancellationTokenSource? _lifetime;
     private bool _applyingStatus;
     private bool _started;
@@ -104,9 +103,8 @@ public partial class MainViewModel : ObservableObject
     public string AppVersion { get; } = ReadVersion();
 
     public string AppDescription { get; } =
-        "Network remote for the Logitech Z906: per-channel volume, inputs, " +
-        "sound modes and on/standby – controlled via a Raspberry Pi with live " +
-        "feedback over WebSocket.";
+        "Remote control for the Logitech Z906: volume, inputs, sound modes and power – " +
+        "via Raspberry Pi (HTTP/WebSocket) or directly over USB serial (COM).";
 
     private static string ReadVersion()
     {
@@ -117,10 +115,10 @@ public partial class MainViewModel : ObservableObject
             var plus = info.IndexOf('+');
             return plus >= 0 ? info[..plus] : info;
         }
-        return asm.GetName().Version?.ToString(3) ?? "1.2.0";
+        return asm.GetName().Version?.ToString(3) ?? "1.2.1";
     }
 
-    protected Z906ApiClient? Api => _api;
+    protected IZ906Backend? Api => _backend;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsHome))]
@@ -145,9 +143,16 @@ public partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsDashboardConnected))]
     public partial HomeLayout CurrentLayout { get; set; } = HomeLayout.Remote;
 
-    [ObservableProperty] public partial string ServerUrl { get; set; } = "http://192.168.0.75:8086";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ConnectionTarget))]
+    [NotifyPropertyChangedFor(nameof(ShowServerUrlEditor))]
+    [NotifyPropertyChangedFor(nameof(ShowServerUrlActions))]
+    public partial string ServerUrl { get; set; } = "http://192.168.0.75:8086";
 
-    [ObservableProperty] public partial bool IsEditingServerUrl { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowServerUrlEditor))]
+    [NotifyPropertyChangedFor(nameof(ShowServerUrlActions))]
+    public partial bool IsEditingServerUrl { get; set; }
 
     [ObservableProperty] public partial bool IsConnected { get; set; }
 
@@ -216,7 +221,19 @@ public partial class MainViewModel : ObservableObject
 
     public bool IsStatusUnavailable => !HasStatus;
 
-    public string OfflineTitle => IsBusy ? "Connecting …" : "API not reachable";
+    public string OfflineTitle => IsBusy ? "Connecting …" : ConnectionErrorMessage;
+
+    public virtual bool IsHttpConnection => true;
+
+    public virtual string ConnectionDisplayName => "Pi (HTTP)";
+
+    public virtual string ConnectionTarget => ServerUrl;
+
+    public virtual string OfflineHint => "No data from the backend. Check that the Raspberry Pi is powered on and reachable at the configured URL, then reconnect.";
+
+    public bool ShowServerUrlEditor => IsHttpConnection && IsEditingServerUrl;
+
+    public bool ShowServerUrlActions => IsHttpConnection && !IsEditingServerUrl;
 
     public bool IsHome => CurrentSection == AppSection.Home;
     public bool IsMaster => CurrentSection == AppSection.Master;
@@ -315,6 +332,19 @@ public partial class MainViewModel : ObservableObject
         SelectedEffect = EffectValueToLabel.TryGetValue(effect, out var label) ? label : effect;
     }
 
+    protected virtual IZ906Backend? CreateBackend() => new HttpBackend(Z906ApiClient.Normalize(ServerUrl));
+
+    protected virtual string ConnectionErrorMessage => "API not reachable";
+
+    protected Task ReconnectAsync() => ConnectAsync();
+
+    protected void DisposeBackend()
+    {
+        _lifetime?.Cancel();
+        _backend?.Dispose();
+        _backend = null;
+    }
+
     [RelayCommand]
     private async Task ConnectAsync()
     {
@@ -327,47 +357,59 @@ public partial class MainViewModel : ObservableObject
         try
         {
             _lifetime?.Cancel();
-            _api?.Dispose();
+            _backend?.Dispose();
+            _backend = null;
 
-            var api = new Z906ApiClient(ServerUrl);
-            _api = api;
-            ServerUrl = api.BaseUrl;
-
-            if (_serverUrlStore is not null)
+            var backend = CreateBackend();
+            if (backend is null)
             {
-                try
+                MarkDisconnected(ConnectionErrorMessage);
+                return;
+            }
+
+            _backend = backend;
+            if (backend is HttpBackend http)
+            {
+                ServerUrl = http.BaseUrl;
+                if (_serverUrlStore is not null)
                 {
-                    await _serverUrlStore.SaveAsync(ServerUrl);
-                }
-                catch
-                {
+                    try
+                    {
+                        await _serverUrlStore.SaveAsync(ServerUrl);
+                    }
+                    catch
+                    {
+                    }
                 }
             }
 
-            var live = new StatusWebSocketClient(api);
-            _live = live;
-            live.StatusReceived += status => Dispatcher.UIThread.Post(() =>
+            backend.StatusReceived += status => Dispatcher.UIThread.Post(() =>
             {
-                if (!ReferenceEquals(_live, live))
+                if (!ReferenceEquals(_backend, backend))
                     return;
                 ApplyStatus(status);
             });
-            live.ConnectionChanged += up => Dispatcher.UIThread.Post(() =>
+            backend.ConnectionChanged += up => Dispatcher.UIThread.Post(() =>
             {
-                if (!ReferenceEquals(_live, live))
+                if (!ReferenceEquals(_backend, backend))
                     return;
 
                 IsConnected = up;
                 if (up)
                     StatusMessage = "Live connected";
                 else
-                    MarkDisconnected("API not reachable");
+                    MarkDisconnected(ConnectionErrorMessage);
+            });
+            backend.ErrorReceived += message => Dispatcher.UIThread.Post(() =>
+            {
+                if (ReferenceEquals(_backend, backend))
+                    StatusMessage = "Error: " + message;
             });
 
             _lifetime = new CancellationTokenSource();
             var token = _lifetime.Token;
 
-            _ = live.RunAsync(token);
+            _ = backend.StartAsync(token);
             _ = TemperatureLoopAsync(token);
 
             using (var versionCts = CancellationTokenSource.CreateLinkedTokenSource(token))
@@ -375,8 +417,8 @@ public partial class MainViewModel : ObservableObject
                 versionCts.CancelAfter(TimeSpan.FromSeconds(2));
                 try
                 {
-                    var info = await api.GetVersionAsync(versionCts.Token);
-                    ServerVersion = string.IsNullOrWhiteSpace(info.Version) ? "-" : info.Version;
+                    var version = await backend.GetVersionAsync(versionCts.Token);
+                    ServerVersion = string.IsNullOrWhiteSpace(version) ? "-" : version;
                 }
                 catch
                 {
@@ -387,7 +429,7 @@ public partial class MainViewModel : ObservableObject
             using (var startupCts = CancellationTokenSource.CreateLinkedTokenSource(token))
             {
                 startupCts.CancelAfter(TimeSpan.FromSeconds(6));
-                ApplyStatus(await api.GetStatusAsync(startupCts.Token));
+                ApplyStatus(await backend.GetStatusAsync(startupCts.Token));
             }
 
             if (!IsConnected)
@@ -395,7 +437,7 @@ public partial class MainViewModel : ObservableObject
         }
         catch
         {
-            MarkDisconnected("API not reachable");
+            MarkDisconnected(ConnectionErrorMessage);
         }
         finally
         {
@@ -406,7 +448,7 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task RefreshAsync()
     {
-        if (_api is null)
+        if (_backend is null)
         {
             await ConnectAsync();
             return;
@@ -414,7 +456,7 @@ public partial class MainViewModel : ObservableObject
 
         try
         {
-            ApplyStatus(await _api.GetStatusAsync());
+            ApplyStatus(await _backend.GetStatusAsync());
         }
         catch (Exception ex)
         {
@@ -443,18 +485,18 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private Task PreviousInputAsync() => CycleInputAsync(-1);
 
-    private async Task SendAsync(Func<Z906ApiClient, Task<Z906Status>> action)
+    private async Task SendAsync(Func<IZ906Backend, Task<Z906Status>> action)
     {
-        if (_api is null)
+        if (_backend is null)
         {
             await ConnectAsync();
-            if (_api is null)
+            if (_backend is null)
                 return;
         }
 
         try
         {
-            ApplyStatus(await action(_api));
+            ApplyStatus(await action(_backend));
         }
         catch (Exception ex)
         {
@@ -464,10 +506,10 @@ public partial class MainViewModel : ObservableObject
 
     private async Task SetMainLevelAsync(double level)
     {
-        if (_api is null)
+        if (_backend is null)
         {
             await ConnectAsync();
-            if (_api is null)
+            if (_backend is null)
                 return;
         }
 
@@ -475,7 +517,7 @@ public partial class MainViewModel : ObservableObject
         MainLevel = next;
         try
         {
-            ApplyStatus(await _api.SetVolumeAsync("main", next), updateSelections: false);
+            ApplyStatus(await _backend.SetVolumeAsync("main", next), updateSelections: false);
         }
         catch (Exception ex)
         {
@@ -500,14 +542,14 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnMuteChanged(bool value)
     {
-        if (_applyingStatus || _api is null)
+        if (_applyingStatus || _backend is null)
             return;
         _ = SendAsync(api => api.SetMuteAsync(value));
     }
 
     partial void OnSelectedInputChanged(string value)
     {
-        if (_suppressSelection || _applyingStatus || _api is null || string.IsNullOrEmpty(value))
+        if (_suppressSelection || _applyingStatus || _backend is null || string.IsNullOrEmpty(value))
             return;
         if (!InputLabelToValue.TryGetValue(value, out var raw))
             return;
@@ -516,7 +558,7 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnSelectedEffectChanged(string value)
     {
-        if (_suppressSelection || _applyingStatus || _api is null || string.IsNullOrEmpty(value))
+        if (_suppressSelection || _applyingStatus || _backend is null || string.IsNullOrEmpty(value))
             return;
         if (!EffectLabelToValue.TryGetValue(value, out var raw))
             return;
@@ -564,7 +606,7 @@ public partial class MainViewModel : ObservableObject
 
     private void ScheduleVolume(string channel, double value)
     {
-        if (_applyingStatus || _api is null)
+        if (_applyingStatus || _backend is null)
             return;
 
         var pending = new PendingVolume((int)Math.Round(value));
@@ -583,10 +625,10 @@ public partial class MainViewModel : ObservableObject
         try
         {
             await Task.Delay(VolumeSendDelay, ct);
-            if (_api is null)
+            if (_backend is null)
                 return;
 
-            var status = await _api.SetVolumeAsync(channel, pending.Level, ct);
+            var status = await _backend.SetVolumeAsync(channel, pending.Level, ct);
             Dispatcher.UIThread.Post(() =>
             {
                 if (!ct.IsCancellationRequested)
@@ -622,9 +664,9 @@ public partial class MainViewModel : ObservableObject
         {
             try
             {
-                if (_api is not null)
+                if (_backend is not null)
                 {
-                    var temperature = await _api.GetTemperatureAsync(ct);
+                    var temperature = await _backend.GetTemperatureAsync(ct);
                     Dispatcher.UIThread.Post(() => Temperature = temperature);
                 }
             }

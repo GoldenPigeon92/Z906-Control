@@ -17,6 +17,7 @@ public partial class MainViewModel : SharedMainViewModel
     private bool _suppressProfile;
     private bool _suppressLayout;
     private bool _startupPowerChecked;
+    private bool _suppressConnection;
     private int _shutdownState;
 
     public MainViewModel() : this(AppSettings.Load())
@@ -53,9 +54,58 @@ public partial class MainViewModel : SharedMainViewModel
         DefaultLayout = _settings.HomeLayout == HomeLayout.Dashboard ? "Dashboard" : "Remote";
         CurrentLayout = _settings.HomeLayout;
         _suppressLayout = false;
+
+        _suppressConnection = true;
+        ConnectionMode = _settings.ConnectionMode == Z906.Shared.Services.ConnectionMode.LocalUsb
+            ? "Local USB"
+            : "Pi (HTTP)";
+        SerialPort = _settings.SerialPort;
+        SerialEnabled = _settings.SerialEnabled;
+        _suppressConnection = false;
     }
 
     public string[] AvailableLayouts { get; } = { "Remote", "Dashboard" };
+
+    public string[] AvailableConnectionModes { get; } = { "Pi (HTTP)", "Local USB" };
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLocalUsb))]
+    public partial string ConnectionMode { get; set; } = "Pi (HTTP)";
+
+    [ObservableProperty] public partial string SerialPort { get; set; } = "COM9";
+
+    [ObservableProperty] public partial bool SerialEnabled { get; set; }
+
+    public bool IsLocalUsb => ConnectionMode == "Local USB";
+
+    public override bool IsHttpConnection => !IsLocalUsb;
+
+    public override string ConnectionDisplayName => IsLocalUsb ? "Local USB" : "Pi (HTTP)";
+
+    public override string ConnectionTarget => IsLocalUsb
+        ? (_settings.SerialEnabled ? (string.IsNullOrWhiteSpace(SerialPort) ? "COM9" : SerialPort.Trim()) : "Disabled")
+        : ServerUrl;
+
+    public override string OfflineHint => IsLocalUsb
+        ? (_settings.SerialEnabled
+            ? $"No data from the Z906 on {ConnectionTarget}. Check the USB serial cable, power, and COM port, then reconnect."
+            : "Serial communication is disabled. Enable the serial port in settings to connect directly over USB.")
+        : "No data from the backend. Check that the Raspberry Pi is powered on and reachable at the configured URL, then reconnect.";
+
+    protected override string ConnectionErrorMessage =>
+        _settings.ConnectionMode == Z906.Shared.Services.ConnectionMode.LocalUsb
+            ? (_settings.SerialEnabled ? "Serial port not reachable" : "Serial communication is disabled")
+            : "API not reachable";
+
+    protected override Z906.Shared.Services.IZ906Backend? CreateBackend()
+    {
+        if (_settings.ConnectionMode == Z906.Shared.Services.ConnectionMode.Pi)
+            return base.CreateBackend();
+
+        return _settings.SerialEnabled
+            ? new Z906.Desktop.Services.Serial.SerialBackend(_settings.SerialPort, AppVersion)
+            : null;
+    }
 
     [ObservableProperty] public partial string DefaultLayout { get; set; } = "Remote";
 
@@ -184,21 +234,71 @@ public partial class MainViewModel : SharedMainViewModel
 
     public override async Task ShutdownAsync()
     {
-        if (!AutoPower || Api is null)
-            return;
-
         if (Interlocked.Exchange(ref _shutdownState, 1) == 1)
             return;
 
         try
         {
-            await Api.SetPowerAsync(false)
-                .WaitAsync(TimeSpan.FromSeconds(2))
-                .ConfigureAwait(false);
+            if (AutoPower && Api is not null)
+                await Api.SetPowerAsync(false)
+                    .WaitAsync(TimeSpan.FromSeconds(2))
+                    .ConfigureAwait(false);
         }
         catch
         {
         }
+        finally
+        {
+            DisposeBackend();
+        }
+    }
+
+    partial void OnConnectionModeChanged(string value)
+    {
+        if (_suppressConnection)
+            return;
+
+        _settings.ConnectionMode = value == "Local USB"
+            ? Z906.Shared.Services.ConnectionMode.LocalUsb
+            : Z906.Shared.Services.ConnectionMode.Pi;
+        _settings.Save();
+        OnPropertyChanged(nameof(IsHttpConnection));
+        OnPropertyChanged(nameof(ConnectionDisplayName));
+        OnPropertyChanged(nameof(ConnectionTarget));
+        OnPropertyChanged(nameof(OfflineHint));
+        OnPropertyChanged(nameof(ShowServerUrlEditor));
+        OnPropertyChanged(nameof(ShowServerUrlActions));
+        SettingsMessage = _settings.ConnectionMode == Z906.Shared.Services.ConnectionMode.Pi
+            ? "Using the Raspberry Pi over HTTP."
+            : "Using a direct USB serial connection (off until enabled below).";
+        _ = ReconnectAsync();
+    }
+
+    partial void OnSerialPortChanged(string value)
+    {
+        if (_suppressConnection)
+            return;
+
+        _settings.SerialPort = value.Trim();
+        _settings.Save();
+        OnPropertyChanged(nameof(ConnectionTarget));
+        OnPropertyChanged(nameof(OfflineHint));
+    }
+
+    partial void OnSerialEnabledChanged(bool value)
+    {
+        if (_suppressConnection)
+            return;
+
+        _settings.SerialEnabled = value;
+        _settings.Save();
+        OnPropertyChanged(nameof(ConnectionTarget));
+        OnPropertyChanged(nameof(OfflineHint));
+        SettingsMessage = value
+            ? "Serial communication enabled – the selected COM port will be opened."
+            : "Serial communication disabled – no data is sent or received.";
+        if (_settings.ConnectionMode == Z906.Shared.Services.ConnectionMode.LocalUsb)
+            _ = ReconnectAsync();
     }
 
     partial void OnDefaultLayoutChanged(string value)

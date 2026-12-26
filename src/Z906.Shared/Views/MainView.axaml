@@ -689,23 +689,25 @@
                         <TextBlock Classes="caption" Text="CONNECTION" />
                         <TextBlock Classes="h1" Text="{Binding OfflineTitle}" />
                         <TextBlock Classes="muted" TextWrapping="Wrap"
-                                   Text="No data from the backend. Check that the Raspberry Pi is powered on and reachable at the configured URL, then reconnect." />
+                                   Text="{Binding OfflineHint}" />
+                        <TextBlock Classes="muted"
+                                   Text="{Binding ConnectionDisplayName, StringFormat='Mode: {0}'}" />
                         <TextBlock Classes="muted" IsVisible="{Binding !IsEditingServerUrl}"
-                                   Text="{Binding ServerUrl, StringFormat='Current URL: {0}'}" />
-                        <TextBox IsVisible="{Binding IsEditingServerUrl}" Text="{Binding ServerUrl}"
+                                   Text="{Binding ConnectionTarget, StringFormat='Target: {0}'}" />
+                        <TextBox IsVisible="{Binding ShowServerUrlEditor}" Text="{Binding ServerUrl}"
                                  PlaceholderText="http://192.168.0.75:8086" />
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Button Classes="pill accent" Content="Reconnect" HorizontalAlignment="Left"
                                     IsVisible="{Binding !IsEditingServerUrl}"
                                     Command="{Binding ConnectCommand}" />
                             <Button Classes="pill" Content="Change URL" HorizontalAlignment="Left"
-                                    IsVisible="{Binding !IsEditingServerUrl}"
+                                    IsVisible="{Binding ShowServerUrlActions}"
                                     Command="{Binding ToggleServerUrlEditorCommand}" />
                             <Button Classes="pill accent" Content="Connect" HorizontalAlignment="Left"
-                                    IsVisible="{Binding IsEditingServerUrl}"
+                                    IsVisible="{Binding ShowServerUrlEditor}"
                                     Command="{Binding ConnectCommand}" />
                             <Button Classes="pill" Content="Cancel" HorizontalAlignment="Left"
-                                    IsVisible="{Binding IsEditingServerUrl}"
+                                    IsVisible="{Binding ShowServerUrlEditor}"
                                     Command="{Binding ToggleServerUrlEditorCommand}" />
                         </StackPanel>
                     </StackPanel>
@@ -825,7 +827,7 @@
                         <TextBlock Classes="caption" Text="STATUS" />
                         <TextBlock Classes="h1" Text="{Binding OfflineTitle}" />
                         <TextBlock Classes="muted" TextWrapping="Wrap"
-                                   Text="No data from the backend. Check that the Raspberry Pi is powered on and reachable at the configured URL, then reconnect." />
+                                   Text="{Binding OfflineHint}" />
                     </StackPanel>
                 </Border>
 
@@ -856,13 +858,20 @@
                 <Border Grid.Row="1" Classes="card">
                     <StackPanel Spacing="10">
                         <TextBlock Classes="caption" Text="CONNECTION" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                            <TextBox Text="{Binding ServerUrl}" PlaceholderText="http://192.168.0.75:8086" />
-                            <Button Grid.Column="1" Classes="pill accent" Content="Connect"
-                                    Command="{Binding ConnectCommand}" />
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="8">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Classes="muted" Text="Mode" />
+                            <TextBlock Grid.Row="0" Grid.Column="1" Classes="value" HorizontalAlignment="Right" TextAlignment="Right"
+                                       Text="{Binding ConnectionDisplayName}" />
+                            <TextBlock Grid.Row="1" Grid.Column="0" Classes="muted" Text="Target" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Classes="value" HorizontalAlignment="Right" TextAlignment="Right"
+                                       Text="{Binding ConnectionTarget}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="2" Grid.Column="0" Classes="muted" Text="Server version" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Classes="value" HorizontalAlignment="Right" TextAlignment="Right"
+                                       Text="{Binding ServerVersion}" />
                         </Grid>
-                        <TextBlock Classes="muted"
-                                   Text="{Binding ServerVersion, StringFormat='Server version: {0}'}" />
+                        <TextBlock Classes="muted" TextWrapping="Wrap"
+                                   Text="Change connection settings in Settings."
+                                   IsVisible="{Binding HasHostedSettings}" />
                     </StackPanel>
                 </Border>
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1
+
+- Zweite Verbindungsmöglichkeit: Desktop-App kann das Z906 direkt über USB-Serial (COM-Port, 3,3-V-TTL, 57600 8O1) steuern – ohne Raspberry Pi.
+- Neue Connection-Einstellungen: Modus „Pi (HTTP)“ oder „Local USB“, COM-Port und Serial-Enable (Standard aus, Port wird erst beim Aktivieren geöffnet).
+- HTTP-Server-URL in die Connection-Einstellungen verschoben (nur bei Pi/HTTP sichtbar); Status-Seite zeigt Verbindung nur noch read-only.
+- No-Connection-Screen passt sich dem Modus an (eigener Hinweis/Ziel für USB-Serial, „Change URL“ nur bei Pi/HTTP).
+- About-Text um die direkte USB-Serial-Verbindung ergänzt.
+
 ## 1.2.0
 
 - Neue einfache Fernbedienung als Standard-Übersicht mit Power-Button, zwei großen Lautstärke-/Input-Pills und den Sound-Modi Direct, 2.1, 4.1 und 3D.

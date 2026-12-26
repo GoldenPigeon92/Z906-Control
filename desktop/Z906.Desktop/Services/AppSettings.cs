@@ -16,6 +16,10 @@ internal sealed class AppSettings : IServerUrlStore
 {
     public string ServerUrl { get; set; } = "http://192.168.0.75:8086";
 
+    public ConnectionMode ConnectionMode { get; set; } = ConnectionMode.Pi;
+    public string SerialPort { get; set; } = "COM9";
+    public bool SerialEnabled { get; set; }
+
     public HomeLayout HomeLayout { get; set; } = HomeLayout.Remote;
 
     public bool AutoPower { get; set; }

@@ -46,7 +46,7 @@
         <Grid IsVisible="{Binding IsSettings}">
             <ScrollViewer VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
-                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="14" Margin="0,0,4,4">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="14" Margin="0,0,4,4">
                     <Border Grid.Row="0" Classes="card">
                         <StackPanel Spacing="14">
                             <Grid ColumnDefinitions="*,Auto">
@@ -168,6 +168,51 @@
                     </Border>
 
                     <Border Grid.Row="3" Classes="card">
+                        <StackPanel Spacing="12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="value" Text="Connection" />
+                                <TextBlock Classes="muted" TextWrapping="Wrap"
+                                           Text="Choose whether the app talks to the Raspberry Pi or directly to the Z906 over USB serial." />
+                            </StackPanel>
+                            <controls:PillSelect HorizontalAlignment="Stretch"
+                                                 Items="{Binding AvailableConnectionModes}"
+                                                 SelectedItem="{Binding ConnectionMode, Mode=TwoWay}" />
+
+                            <StackPanel Spacing="10" IsVisible="{Binding IsHttpConnection}">
+                                <Border Height="1" Background="#1F1F22" />
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="value" Text="Pi address" />
+                                    <TextBlock Classes="muted" TextWrapping="Wrap"
+                                               Text="URL of the Raspberry Pi backend (including port)." />
+                                </StackPanel>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                    <TextBox Text="{Binding ServerUrl, Mode=TwoWay}"
+                                             PlaceholderText="http://192.168.0.75:8086" />
+                                    <Button Grid.Column="1" Classes="pill accent" Content="Connect"
+                                            Command="{Binding ConnectCommand}" />
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Spacing="12" IsVisible="{Binding IsLocalUsb}">
+                                <Border Height="1" Background="#1F1F22" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Spacing="2" Margin="0,0,16,0">
+                                        <TextBlock Classes="value" Text="Serial port" />
+                                        <TextBlock Classes="muted" TextWrapping="Wrap"
+                                                   Text="COM port of the Z906 console cable (3.3 V TTL). No data is sent or received while serial is off." />
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                                  IsChecked="{Binding SerialEnabled, Mode=TwoWay}" />
+                                </Grid>
+                                <TextBox Text="{Binding SerialPort, Mode=TwoWay}"
+                                         PlaceholderText="COM9"
+                                         HorizontalAlignment="Stretch"
+                                         IsEnabled="{Binding SerialEnabled}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="4" Classes="card">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Spacing="2">
                                 <TextBlock Classes="value" Text="Version" />
@@ -179,7 +224,7 @@
                         </Grid>
                     </Border>
 
-                    <Border Grid.Row="4" Classes="card">
+                    <Border Grid.Row="5" Classes="card">
                         <StackPanel Spacing="8">
                             <TextBlock Classes="caption" Text="DIAGNOSTICS" />
                             <Grid ColumnDefinitions="*,Auto">

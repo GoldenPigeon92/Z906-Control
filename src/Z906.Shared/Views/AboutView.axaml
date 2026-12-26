@@ -21,7 +21,7 @@
                 <StackPanel Spacing="6">
                     <TextBlock Classes="caption" Text="TECHNOLOGY" />
                     <TextBlock Classes="muted" TextWrapping="Wrap"
-                               Text="Avalonia desktop app · Python/FastAPI backend on Raspberry Pi · live status via WebSocket · Logitech Z906 protocol over RS-232 (57600 8O1)." />
+                               Text="Avalonia desktop app · two connection modes: Raspberry Pi backend (Python/FastAPI, live status via WebSocket) or direct USB serial (3.3 V TTL, 57600 8O1) · Logitech Z906 console protocol." />
                 </StackPanel>
             </Border>
             <Border Background="#141416" CornerRadius="16" Padding="16">
