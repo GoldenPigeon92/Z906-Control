@@ -305,7 +305,3 @@ Effekte: `3d`, `2.1`, `4.1`, `none`. Kanäle: `main`, `rear`, `center`, `sub`.
   Reader behandeln das dynamisch.
 - `EEPROM_SAVE` (`0x36`) nur sparsam nutzen (endliche Schreibzyklen) – hier
   beim sauberen Shutdown.
-
-## Nächste Schritte
-
-1. Zugriff absichern (Auth/HTTPS) und Deploy auf SSH-Key umstellen.
