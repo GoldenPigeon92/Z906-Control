@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+
+- Neue Option „Sleep / wake power“ in den Desktop-Einstellungen (Automation): schaltet das Z906 beim Schlafen des PCs in den Standby und beim Aufwachen wieder ein – sowohl über Pi (HTTP) als auch über Local USB.
+- Beim Suspend wird die serielle Verbindung sauber geschlossen und beim Resume neu geöffnet, damit der COM-Port nach längerem Schlaf/Hibernieren nicht hängen bleibt.
+- Fehlermeldungen bei verweigertem COM-Port-Zugriff weisen jetzt auf das erneute Anschließen des USB-Kabels bzw. einen Geräteneustart hin.
+- Speicherung der Standard-Übersicht bereinigt: Der obere Umschalter ändert nur die aktuelle Ansicht, überschreibt nicht mehr die gespeicherte Standard-Übersicht; Einstellungen werden atomar geschrieben.
+- Desktop-Einstellungen übersichtlicher: Karten sind einzeln aufklappbar mit eigenem Icon und sanfter Aufklapp-Animation (Automation standardmäßig offen), „Default overview“ steckt jetzt unter „Personalization“, Diagnostics ist standardmäßig eingeklappt und die Version-Karte steht ganz unten.
+
 ## 1.2.1
 
 - Zweite Verbindungsmöglichkeit: Desktop-App kann das Z906 direkt über USB-Serial (COM-Port, 3,3-V-TTL, 57600 8O1) steuern – ohne Raspberry Pi.

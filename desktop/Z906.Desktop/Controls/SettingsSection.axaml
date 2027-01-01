@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             x:Class="Z906.Desktop.Controls.SettingsSection"
+             x:Name="Root">
+    <UserControl.Styles>
+        <Style Selector="Button.sectionheader /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.sectionheader:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.sectionheader:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="card" Padding="0" ClipToBounds="True">
+        <StackPanel>
+            <Button Classes="sectionheader" Click="OnHeaderClick"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    Padding="24,20" Background="Transparent" BorderThickness="0" CornerRadius="26">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                    <Path x:Name="SectionIcon" Grid.Column="0" Width="20" Height="20"
+                          Stretch="Uniform" VerticalAlignment="Center"
+                          Stroke="#CFCFD3" StrokeThickness="1.6"
+                          StrokeLineCap="Round" StrokeJoin="Round"
+                          Fill="Transparent" />
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Classes="value" Text="{Binding Title, ElementName=Root}" />
+                        <TextBlock Classes="muted" TextWrapping="Wrap"
+                                   Text="{Binding Subtitle, ElementName=Root}"
+                                   IsVisible="{Binding HasSubtitle, ElementName=Root}" />
+                    </StackPanel>
+                    <Path Grid.Column="2" Width="12" Height="8" Stretch="Uniform"
+                          Fill="#CFCFD3" VerticalAlignment="Center"
+                          Data="M 0 0 L 6 6 L 12 0"
+                          RenderTransformOrigin="50%,50%"
+                          RenderTransform="{Binding ChevronTransform, ElementName=Root}">
+                        <Path.Transitions>
+                            <Transitions>
+                                <TransformOperationsTransition Property="RenderTransform"
+                                                               Duration="0:0:0.16" Easing="CubicEaseOut" />
+                            </Transitions>
+                        </Path.Transitions>
+                    </Path>
+                </Grid>
+            </Button>
+
+            <Border x:Name="ContentBorder" IsVisible="{Binding IsExpanded, ElementName=Root}"
+                    Padding="24,0,24,24" Opacity="1">
+                <Border.RenderTransform>
+                    <TranslateTransform X="0" Y="0" />
+                </Border.RenderTransform>
+                <ContentPresenter Content="{Binding SectionContent, ElementName=Root}" />
+            </Border>
+        </StackPanel>
+    </Border>
+</UserControl>

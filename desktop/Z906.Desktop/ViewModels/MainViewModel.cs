@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Win32;
 using Z906.Desktop.Services;
 using Z906.Shared.Models;
 using Z906.Shared.ViewModels;
@@ -18,7 +19,10 @@ public partial class MainViewModel : SharedMainViewModel
     private bool _suppressLayout;
     private bool _startupPowerChecked;
     private bool _suppressConnection;
+    private bool _suppressSleepPower;
+    private bool _sleeping;
     private int _shutdownState;
+    private int _powerHookState;
 
     public MainViewModel() : this(AppSettings.Load())
     {
@@ -62,6 +66,13 @@ public partial class MainViewModel : SharedMainViewModel
         SerialPort = _settings.SerialPort;
         SerialEnabled = _settings.SerialEnabled;
         _suppressConnection = false;
+
+        _suppressSleepPower = true;
+        SleepPowerControl = _settings.SleepPowerControl;
+        _suppressSleepPower = false;
+
+        if (OperatingSystem.IsWindows())
+            SystemEvents.PowerModeChanged += OnPowerModeChanged;
     }
 
     public string[] AvailableLayouts { get; } = { "Remote", "Dashboard" };
@@ -76,6 +87,8 @@ public partial class MainViewModel : SharedMainViewModel
 
     [ObservableProperty] public partial bool SerialEnabled { get; set; }
 
+    [ObservableProperty] public partial bool SleepPowerControl { get; set; }
+
     public bool IsLocalUsb => ConnectionMode == "Local USB";
 
     public override bool IsHttpConnection => !IsLocalUsb;
@@ -88,7 +101,7 @@ public partial class MainViewModel : SharedMainViewModel
 
     public override string OfflineHint => IsLocalUsb
         ? (_settings.SerialEnabled
-            ? $"No data from the Z906 on {ConnectionTarget}. Check the USB serial cable, power, and COM port, then reconnect."
+            ? $"No data from the Z906 on {ConnectionTarget}. Check the USB serial cable, power, and COM port (if access is denied, reconnect the USB cable), then reconnect."
             : "Serial communication is disabled. Enable the serial port in settings to connect directly over USB.")
         : "No data from the backend. Check that the Raspberry Pi is powered on and reachable at the configured URL, then reconnect.";
 
@@ -237,6 +250,9 @@ public partial class MainViewModel : SharedMainViewModel
         if (Interlocked.Exchange(ref _shutdownState, 1) == 1)
             return;
 
+        if (OperatingSystem.IsWindows() && Interlocked.Exchange(ref _powerHookState, 1) == 0)
+            SystemEvents.PowerModeChanged -= OnPowerModeChanged;
+
         try
         {
             if (AutoPower && Api is not null)
@@ -251,6 +267,75 @@ public partial class MainViewModel : SharedMainViewModel
         {
             DisposeBackend();
         }
+    }
+
+    private void OnPowerModeChanged(object? sender, PowerModeChangedEventArgs e)
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+
+        if (e.Mode == PowerModes.Suspend)
+            HandleSuspend();
+        else if (e.Mode == PowerModes.Resume)
+            _ = HandleResumeAsync();
+    }
+
+    private void HandleSuspend()
+    {
+        _sleeping = true;
+
+        try
+        {
+            if (SleepPowerControl && Api is not null)
+                Api.SetPowerAsync(false).Wait(TimeSpan.FromSeconds(2));
+        }
+        catch
+        {
+        }
+        finally
+        {
+            DisposeBackend();
+        }
+    }
+
+    private async Task HandleResumeAsync()
+    {
+        _sleeping = false;
+
+        await Task.Delay(300);
+        if (_sleeping)
+            return;
+
+        await ReconnectAsync();
+        if (!SleepPowerControl)
+            return;
+
+        for (var attempt = 0; attempt < 10 && !_sleeping; attempt++)
+        {
+            var api = Api;
+            if (api is not null)
+            {
+                try
+                {
+                    await api.SetPowerAsync(true).WaitAsync(TimeSpan.FromSeconds(2));
+                    return;
+                }
+                catch
+                {
+                }
+            }
+
+            await Task.Delay(1000);
+        }
+    }
+
+    partial void OnSleepPowerControlChanged(bool value)
+    {
+        if (_suppressSleepPower)
+            return;
+
+        _settings.SleepPowerControl = value;
+        _settings.Save();
     }
 
     partial void OnConnectionModeChanged(string value)
@@ -317,15 +402,6 @@ public partial class MainViewModel : SharedMainViewModel
 
     protected override void OnLayoutChanged(HomeLayout layout)
     {
-        if (_suppressLayout)
-            return;
-
-        _settings.HomeLayout = layout;
-        _settings.Save();
-
-        _suppressLayout = true;
-        DefaultLayout = layout == HomeLayout.Dashboard ? "Dashboard" : "Remote";
-        _suppressLayout = false;
     }
 
     partial void OnAutostartEnabledChanged(bool value)

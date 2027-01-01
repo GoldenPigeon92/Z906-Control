@@ -85,7 +85,9 @@ public sealed class SerialBackend : IZ906Backend
                     ConnectionChanged?.Invoke(false);
                 }
 
-                ErrorReceived?.Invoke(ex.Message);
+                ErrorReceived?.Invoke(ex is UnauthorizedAccessException
+                    ? $"Access to {_controller.Client.Device} denied ({ex.Message}). Reconnect the USB cable or restart the USB device."
+                    : ex.Message);
             }
 
             try

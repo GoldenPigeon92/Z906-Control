@@ -19,6 +19,7 @@ internal sealed class AppSettings : IServerUrlStore
     public ConnectionMode ConnectionMode { get; set; } = ConnectionMode.Pi;
     public string SerialPort { get; set; } = "COM9";
     public bool SerialEnabled { get; set; }
+    public bool SleepPowerControl { get; set; }
 
     public HomeLayout HomeLayout { get; set; } = HomeLayout.Remote;
 
@@ -31,6 +32,8 @@ internal sealed class AppSettings : IServerUrlStore
     public int ProfileRear { get; set; } = 18;
     public int ProfileCenter { get; set; } = 10;
     public int ProfileSub { get; set; } = 15;
+
+    private readonly object _saveLock = new();
 
     private static string SettingsPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -67,19 +70,30 @@ internal sealed class AppSettings : IServerUrlStore
 
     public void Save()
     {
-        try
+        lock (_saveLock)
         {
-            var directory = Path.GetDirectoryName(SettingsPath);
-            if (!string.IsNullOrEmpty(directory))
-                Directory.CreateDirectory(directory);
+            var tempPath = SettingsPath + ".tmp";
+            try
+            {
+                var directory = Path.GetDirectoryName(SettingsPath);
+                if (!string.IsNullOrEmpty(directory))
+                    Directory.CreateDirectory(directory);
 
-            File.WriteAllText(
-                SettingsPath,
-                JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
-        }
-        catch
-        {
-            // best effort
+                File.WriteAllText(
+                    tempPath,
+                    JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+                File.Move(tempPath, SettingsPath, overwrite: true);
+            }
+            catch
+            {
+                try
+                {
+                    File.Delete(tempPath);
+                }
+                catch
+                {
+                }
+            }
         }
     }
 }
